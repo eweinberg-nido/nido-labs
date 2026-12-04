@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EXPERIMENT · Cinderella Clock — Theatrical Projection Mapper</title>
+  <title>Cinderella Clock — Theatrical Projection Mapper</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Pure stage black background & locked viewport for projector output */
@@ -362,7 +362,7 @@
       <span class="text-zinc-600">|</span>
       <span class="hidden sm:inline text-zinc-400">Arrows: 1px · Shift+Arrows: 10px</span>
       <span class="text-zinc-600">|</span>
-      <span class="hidden md:inline text-amber-300/90">Cues: [ ] = &plusmn;1 min · { } = &plusmn;1 hr · Arrows cue in Show Mode</span>
+      <span class="hidden md:inline text-amber-300/90">Cues: [ ] = &plusmn;1 min · { } = &plusmn;1 hr · Arrows cue in Show Mode · W = hand weight</span>
       <div class="flex items-center gap-1">
         <button id="scaleDownBtn" type="button" title="Shrink Prop Circle (-)" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-zinc-200 text-xs font-bold cursor-pointer">−</button>
         <span class="text-zinc-400 text-[10px]">SIZE</span>
@@ -436,6 +436,12 @@
           title="Show / Hide Second Hand"
           class="h-8 px-2 flex items-center justify-center rounded-full text-xs font-semibold transition cursor-pointer bg-sky-500/25 text-sky-200 border border-sky-400/50"
         >Sec</button>
+        <button
+          id="weightBtn"
+          type="button"
+          title="Hand Ink Weight — how heavy the hour and minute hands read on the prop (W)"
+          class="min-w-[3.2rem] h-8 px-2 flex items-center justify-center rounded-full text-amber-200 bg-white/5 hover:bg-amber-400/20 active:scale-95 transition text-xs font-semibold tabular-nums cursor-pointer"
+        >Wt 1.5x</button>
       </div>
 
       <!-- Stage Projection Controls -->
@@ -625,6 +631,7 @@
       const plusHourBtn = document.getElementById("plusHourBtn");
       const sweepBtn = document.getElementById("sweepBtn");
       const secHandBtn = document.getElementById("secHandBtn");
+      const weightBtn = document.getElementById("weightBtn");
 
       // Cue sweep durations in seconds (0 = snap instantly, no animation)
       const SWEEPS = [0, 0.8, 1.5, 3];
@@ -733,6 +740,41 @@
           ? "h-8 px-2 flex items-center justify-center rounded-full text-xs font-semibold transition cursor-pointer bg-sky-500/25 text-sky-200 border border-sky-400/50"
           : "h-8 px-2 flex items-center justify-center rounded-full text-xs font-semibold transition cursor-pointer bg-white/5 text-zinc-400 border border-white/10";
       };
+
+      // ---- Hand ink weight ------------------------------------------------
+      // The hour and minute hands are hollow outlines: eight fill="none" shapes
+      // whose entire presence on the prop is stroke width, 6.5-11 units against
+      // the dial's 12-14. Their silhouettes are large but their ink is thin, so
+      // blown up to stage size they read as wireframe rather than wrought iron,
+      // and Chrome draws thin strokes leaner than Safari does -- which is why
+      // the same file looks heavier in Safari. How much ink they need depends on
+      // throw distance, projector output and the surface, so it is a dial here
+      // rather than a number baked into the paths. The second hand is left out:
+      // it is drawn thin on purpose and already reads correctly.
+      const HAND_WEIGHTS = [1, 1.25, 1.5, 2, 2.5];
+      let weightIndex = 2;
+
+      const weightedStrokes = [...hourHand.querySelectorAll("[stroke-width]"),
+                               ...minuteHand.querySelectorAll("[stroke-width]")]
+        .map(el => ({ el, base: parseFloat(el.getAttribute("stroke-width")) }))
+        .filter(s => Number.isFinite(s.base));
+
+      const applyHandWeight = () => {
+        const k = HAND_WEIGHTS[weightIndex];
+        weightedStrokes.forEach(({ el, base }) => {
+          el.setAttribute("stroke-width", (base * k).toFixed(2));
+        });
+        weightBtn.textContent = `Wt ${k}x`;
+      };
+
+      const cycleHandWeight = () => {
+        weightIndex = (weightIndex + 1) % HAND_WEIGHTS.length;
+        applyHandWeight();
+        saveState();
+      };
+
+      weightBtn.addEventListener("click", cycleHandWeight);
+      applyHandWeight();
 
       minusHourBtn.addEventListener("click", () => stepBy(-3600));
       minusMinBtn.addEventListener("click", () => stepBy(-60));
@@ -988,7 +1030,8 @@
             flipV: state.flipV,
             speedIndex,
             sweepIndex,
-            showSeconds
+            showSeconds,
+            weightIndex
           }));
         } catch (_) {
           // Ignore storage quota / privacy mode errors
@@ -1016,6 +1059,10 @@
             sweepIndex = parsed.sweepIndex;
           }
           if (typeof parsed.showSeconds === "boolean") showSeconds = parsed.showSeconds;
+          if (typeof parsed.weightIndex === "number" && HAND_WEIGHTS[parsed.weightIndex] !== undefined) {
+            weightIndex = parsed.weightIndex;
+            applyHandWeight();
+          }
           sweepBtn.textContent = sweepLabel(SWEEPS[sweepIndex]);
           setSecondHandVisible(showSeconds);
         } catch (_) {
@@ -1337,6 +1384,9 @@
           const nextIdx = (order.indexOf(state.selectedHandle) + 1) % order.length;
           state.selectedHandle = order[nextIdx];
           renderProjection();
+        } else if (key === "w" || key === "W") {
+          e.preventDefault();
+          cycleHandWeight();
         } else if (key === "]") {
           e.preventDefault();
           stepBy(60);
