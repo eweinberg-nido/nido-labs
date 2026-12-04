@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cinderella Clock — Theatrical Projection Mapper</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Pure stage black background & locked viewport for projector output */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #000000;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    input[type="time"] {
+      color-scheme: dark;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      opacity: 0.75;
+      cursor: pointer;
+    }
+
+    /* Exact Roman numeral typography for the Cinderella Clock */
+    .roman-numeral {
+      font-family: "Times New Roman", "Cinzel", Georgia, serif;
+      font-weight: 700;
+      fill: #07090e;
+      text-anchor: middle;
+      dominant-baseline: central;
+      letter-spacing: -1.5px;
+    }
+
+    /* 800x800 base projection plane warped via CSS matrix3d homography */
+    #warpPlane {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 800px;
+      height: 800px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* Inner flip wrapper for rear-projection screens without moving physical corners */
+    #flipContainer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 50%;
+    }
+
+    /* Screen-space calibration handles (never distorted by matrix3d) */
+    .corner-handle {
+      cursor: grab;
+      touch-action: none;
+    }
+    .corner-handle:active {
+      cursor: grabbing;
+    }
+    .corner-handle .handle-ring {
+      transition: r 0.12s ease, stroke-width 0.12s ease;
+    }
+    .corner-handle:hover .handle-ring {
+      stroke-width: 3;
+    }
+
+    /* Subtle pulse on selected handle */
+    @keyframes handlePulse {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.45; }
+    }
+    .selected-pulse {
+      animation: handlePulse 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen bg-black overflow-hidden">
+
+  <!-- Optional Full-Backdrop Starfield Layer (Hidden in Prop Isolation Mode to prevent stage light spill) -->
+  <svg id="starfield" class="fixed inset-0 w-full h-full pointer-events-none hidden" preserveAspectRatio="xMidYMid slice"></svg>
+
+  <!-- Warped 800x800 Projection Plane (Transformed via exact 2D Homography matrix3d) -->
+  <div id="warpPlane">
+    <div id="flipContainer">
+      <!-- Exact Cinderella Clock SVG (viewBox="-500 -500 1000 1000") -->
+      <svg id="clock" viewBox="-500 -500 1000 1000" class="w-full h-full block">
+        <defs>
+          <!-- Glowing ice-blue theatrical projection gradient -->
+          <radialGradient id="faceGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#c4e0ff" />
+            <stop offset="58%" stop-color="#9ec6fa" />
+            <stop offset="86%" stop-color="#7aaef2" />
+            <stop offset="100%" stop-color="#5d94e0" />
+          </radialGradient>
+
+          <!-- Subtle soft rim diffusion (only shown when Prop Isolation / Mask Spill is OFF) -->
+          <radialGradient id="outerHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="88%" stop-color="#7aaef2" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#04060b" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Clip path inside outer rim -->
+          <clipPath id="clockClip">
+            <circle cx="0" cy="0" r="466" />
+          </clipPath>
+
+          <!-- Reusable 30-degree symmetrical wrought-iron scroll wedge between medallions -->
+          <g id="filigreeWedge">
+            <!-- Left & right symmetrical outer C-scrolls -->
+            <path d="M -28 -463 C -22 -442, -5 -434, -4 -416 C -3 -402, -16 -397, -23 -405 C -29 -412, -23 -422, -16 -419"
+                  fill="none" stroke="#07090e" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M 28 -463 C 22 -442, 5 -434, 4 -416 C 3 -402, 16 -397, 23 -405 C 29 -412, 23 -422, 16 -419"
+                  fill="none" stroke="#07090e" stroke-width="5.5" stroke-linecap="round" />
+            <circle cx="-16" cy="-419" r="3.6" fill="#07090e" />
+            <circle cx="16" cy="-419" r="3.6" fill="#07090e" />
+
+            <!-- Central stem & twin lower S-scrolls rising from inner ring -->
+            <path d="M 0 -336 L 0 -412" stroke="#07090e" stroke-width="5" stroke-linecap="round" />
+            <path d="M 0 -352 C -14 -356, -24 -368, -21 -381 C -18 -391, -7 -390, -8 -381 C -9 -375, -15 -376, -15 -380"
+                  fill="none" stroke="#07090e" stroke-width="5" stroke-linecap="round" />
+            <path d="M 0 -352 C 14 -356, 24 -368, 21 -381 C 18 -391, 7 -390, 8 -381 C 9 -375, 15 -376, 15 -380"
+                  fill="none" stroke="#07090e" stroke-width="5" stroke-linecap="round" />
+
+            <!-- Corner loops nestled against adjacent medallion rims -->
+            <path d="M -36 -446 C -48 -436, -50 -418, -38 -411 C -30 -407, -25 -415, -31 -420"
+                  fill="none" stroke="#07090e" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M 36 -446 C 48 -436, 50 -418, 38 -411 C 30 -407, 25 -415, 31 -420"
+                  fill="none" stroke="#07090e" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M -31 -344 C -42 -354, -44 -370, -33 -377 C -26 -381, -21 -374, -27 -369"
+                  fill="none" stroke="#07090e" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M 31 -344 C 42 -354, 44 -370, 33 -377 C 26 -381, 21 -374, 27 -369"
+                  fill="none" stroke="#07090e" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Reusable sweeping inner tendril with delicate spiral offshoots -->
+          <g id="innerTendril">
+            <!-- Main sweeping S-curve from center hub to inner chapter ring -->
+            <path d="M 14 -24 C 82 -44, 146 -112, 134 -204 C 126 -264, 84 -310, 48 -334"
+                  fill="none" stroke="#07090e" stroke-width="5.2" stroke-linecap="round" />
+            <!-- Rightward large curled spiral branch -->
+            <path d="M 122 -148 C 166 -178, 224 -172, 240 -128 C 252 -94, 224 -66, 196 -78 C 176 -87, 178 -112, 196 -116 C 208 -119, 216 -108, 209 -99"
+                  fill="none" stroke="#07090e" stroke-width="4.4" stroke-linecap="round" />
+            <circle cx="209" cy="-99" r="5.5" fill="#07090e" />
+            <!-- Upper smaller curled spiral branch -->
+            <path d="M 126 -246 C 154 -264, 186 -254, 192 -228 C 196 -209, 178 -196, 164 -205 C 154 -211, 158 -225, 168 -224"
+                  fill="none" stroke="#07090e" stroke-width="4" stroke-linecap="round" />
+            <circle cx="168" cy="-224" r="4.5" fill="#07090e" />
+            <!-- Inner delicate curl near lower bend -->
+            <path d="M 96 -92 C 74 -116, 74 -152, 98 -164 C 114 -172, 128 -158, 120 -144"
+                  fill="none" stroke="#07090e" stroke-width="3.6" stroke-linecap="round" />
+          </g>
+        </defs>
+
+        <!-- Soft ambient glow behind clock (toggled off in Prop Isolation Mode) -->
+        <circle id="haloCircle" cx="0" cy="0" r="496" fill="url(#outerHalo)" class="hidden" />
+
+        <!-- Illuminated Sky-Blue Clock Dial -->
+        <circle cx="0" cy="0" r="466" fill="url(#faceGlow)" />
+
+        <!-- Wrought-Iron Frame & Filigree Layer -->
+        <g clip-path="url(#clockClip)">
+          <!-- Container populated procedurally for 12 wedges, 12 medallions, 4 cardinal beads & 4 inner tendrils -->
+          <g id="dialOrnament"></g>
+
+          <!-- Thick Outer & Inner Chapter Rings -->
+          <circle cx="0" cy="0" r="464" fill="none" stroke="#07090e" stroke-width="14" />
+          <circle cx="0" cy="0" r="336" fill="none" stroke="#07090e" stroke-width="12" />
+        </g>
+
+        <!-- Hour Hand (Shorter ornate pierced diamond hand) -->
+        <g id="hourHand">
+          <!-- Tail counterweight ring -->
+          <line x1="0" y1="0" x2="0" y2="42" stroke="#07090e" stroke-width="10" />
+          <circle cx="0" cy="56" r="14" fill="none" stroke="#07090e" stroke-width="8" />
+          <!-- Neck to pierced lower lozenge -->
+          <line x1="0" y1="0" x2="0" y2="-56" stroke="#07090e" stroke-width="11" />
+          <path d="M 0 -52 L -20 -98 L 0 -144 L 20 -98 Z" fill="none" stroke="#07090e" stroke-width="8.5" stroke-linejoin="round" />
+          <!-- Mid diamond collar -->
+          <path d="M 0 -142 L -11 -157 L 0 -172 L 11 -157 Z" fill="#07090e" />
+          <!-- Pierced diamond spearhead -->
+          <path d="M 0 -168 L -24 -208 L 0 -252 L 24 -208 Z" fill="none" stroke="#07090e" stroke-width="9" stroke-linejoin="round" />
+          <path d="M 0 -248 L -5 -264 L 0 -272 L 5 -264 Z" fill="#07090e" />
+        </g>
+
+        <!-- Minute Hand (Longer ornate pierced filigree spear hand) -->
+        <g id="minuteHand">
+          <!-- Double-ring tail counterweight -->
+          <circle cx="0" cy="48" r="9" fill="none" stroke="#07090e" stroke-width="6.5" />
+          <circle cx="0" cy="74" r="15" fill="none" stroke="#07090e" stroke-width="7.5" />
+          <!-- Elongated pierced filigree shaft -->
+          <line x1="0" y1="0" x2="0" y2="-44" stroke="#07090e" stroke-width="10" />
+          <path d="M 0 -42 C -22 -72, -22 -106, -9 -126 C -19 -146, -18 -174, 0 -196 C 18 -174, 19 -146, 9 -126 C 22 -106, 22 -72, 0 -42 Z"
+                fill="none" stroke="#07090e" stroke-width="7.5" stroke-linejoin="round" />
+          <circle cx="0" cy="-126" r="5" fill="#07090e" />
+          <!-- Diamond mid-node -->
+          <path d="M 0 -194 L -12 -210 L 0 -226 L 12 -210 Z" fill="none" stroke="#07090e" stroke-width="7" stroke-linejoin="round" />
+          <!-- Pierced spear tip reaching inner ring -->
+          <path d="M 0 -224 L -20 -266 L 0 -316 L 20 -266 Z" fill="none" stroke="#07090e" stroke-width="8" stroke-linejoin="round" />
+          <path d="M 0 -312 L -4 -328 L 0 -334 L 4 -328 Z" fill="#07090e" />
+        </g>
+
+        <!-- Solid Black Central Hub Boss -->
+        <circle cx="0" cy="0" r="34" fill="#07090e" />
+      </svg>
+
+      <!-- Warped Calibration Target SVG (Exact 1:1 coordinate match with clock viewBox="-500 -500 1000 1000") -->
+      <svg id="calibrationPlaneSvg" viewBox="-500 -500 1000 1000" class="absolute inset-0 w-full h-full pointer-events-none">
+        <!-- Outer Warp Quad Bounding Box & Diagonals -->
+        <rect x="-498" y="-498" width="996" height="996" fill="none" stroke="#ff00aa" stroke-width="3" stroke-dasharray="14 10" opacity="0.75" />
+        <line x1="-500" y1="-500" x2="500" y2="500" stroke="#00f5ff" stroke-width="2.5" stroke-dasharray="12 10" opacity="0.65" />
+        <line x1="500" y1="-500" x2="-500" y2="500" stroke="#00f5ff" stroke-width="2.5" stroke-dasharray="12 10" opacity="0.65" />
+
+        <!-- Cardinal Center Crosshairs -->
+        <line x1="-500" y1="0" x2="500" y2="0" stroke="#00f5ff" stroke-width="3" opacity="0.85" />
+        <line x1="0" y1="-500" x2="0" y2="500" stroke="#00f5ff" stroke-width="3" opacity="0.85" />
+
+        <!-- Exact Physical Circular Prop Target Ring (Matches clock r=466 outer rim) -->
+        <circle cx="0" cy="0" r="466" fill="none" stroke="#00f5ff" stroke-width="6" />
+        <circle cx="0" cy="0" r="458" fill="none" stroke="#ff00aa" stroke-width="2.5" stroke-dasharray="10 8" />
+        <!-- Inner Chapter Ring Reference -->
+        <circle cx="0" cy="0" r="336" fill="none" stroke="#00f5ff" stroke-width="2.5" stroke-dasharray="8 8" opacity="0.7" />
+        <!-- Center Bullseye -->
+        <circle cx="0" cy="0" r="56" fill="none" stroke="#00f5ff" stroke-width="3" />
+        <circle cx="0" cy="0" r="18" fill="none" stroke="#ff00aa" stroke-width="3" />
+
+        <!-- Procedural 30-degree alignment ticks & XII orientation badge -->
+        <g id="calibrationTicks"></g>
+        <g transform="translate(0, -482)">
+          <rect x="-44" y="-13" width="88" height="24" rx="12" fill="#000000" stroke="#00f5ff" stroke-width="2.5" />
+          <text x="0" y="3" text-anchor="middle" fill="#00f5ff" font-family="monospace" font-size="14" font-weight="bold">TOP · XII</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Screen-Space Unwarped Interactive Calibration Overlay (Handles never distort!) -->
+  <svg id="handlesOverlay" class="fixed inset-0 w-full h-full z-20 pointer-events-none">
+    <!-- Interactive draggable interior quad polygon (drag anywhere inside to translate all 4 corners) -->
+    <polygon id="quadDragArea" points="" fill="rgba(0, 245, 255, 0.01)" stroke="#00f5ff" stroke-width="1.5" stroke-dasharray="6 6" class="pointer-events-auto cursor-move" />
+
+    <!-- Center Projective Hub Handle -->
+    <g id="handleCenter" data-handle="CENTER" class="corner-handle pointer-events-auto">
+      <circle cx="0" cy="0" r="26" fill="rgba(0,0,0,0.01)" />
+      <circle class="handle-ring" cx="0" cy="0" r="14" fill="rgba(0, 0, 0, 0.72)" stroke="#ff00aa" stroke-width="2.5" />
+      <line x1="-18" y1="0" x2="18" y2="0" stroke="#00f5ff" stroke-width="1.75" />
+      <line x1="0" y1="-18" y2="18" stroke="#00f5ff" stroke-width="1.75" />
+      <circle cx="0" cy="0" r="3" fill="#ff00aa" />
+    </g>
+
+    <!-- 4 Draggable Corner Handles: TL (0), TR (1), BR (2), BL (3) -->
+    <g id="handle0" data-handle="0" class="corner-handle pointer-events-auto">
+      <circle cx="0" cy="0" r="32" fill="rgba(0,0,0,0.01)" />
+      <circle class="handle-ring" cx="0" cy="0" r="15" fill="rgba(0, 0, 0, 0.8)" stroke="#00f5ff" stroke-width="2.5" />
+      <circle cx="0" cy="0" r="3.5" fill="#00f5ff" />
+      <text x="0" y="-22" text-anchor="middle" fill="#00f5ff" font-family="monospace" font-size="11" font-weight="bold" paint-order="stroke" stroke="#000000" stroke-width="3">TL</text>
+    </g>
+
+    <g id="handle1" data-handle="1" class="corner-handle pointer-events-auto">
+      <circle cx="0" cy="0" r="32" fill="rgba(0,0,0,0.01)" />
+      <circle class="handle-ring" cx="0" cy="0" r="15" fill="rgba(0, 0, 0, 0.8)" stroke="#00f5ff" stroke-width="2.5" />
+      <circle cx="0" cy="0" r="3.5" fill="#00f5ff" />
+      <text x="0" y="-22" text-anchor="middle" fill="#00f5ff" font-family="monospace" font-size="11" font-weight="bold" paint-order="stroke" stroke="#000000" stroke-width="3">TR</text>
+    </g>
+
+    <g id="handle2" data-handle="2" class="corner-handle pointer-events-auto">
+      <circle cx="0" cy="0" r="32" fill="rgba(0,0,0,0.01)" />
+      <circle class="handle-ring" cx="0" cy="0" r="15" fill="rgba(0, 0, 0, 0.8)" stroke="#00f5ff" stroke-width="2.5" />
+      <circle cx="0" cy="0" r="3.5" fill="#00f5ff" />
+      <text x="0" y="30" text-anchor="middle" fill="#00f5ff" font-family="monospace" font-size="11" font-weight="bold" paint-order="stroke" stroke="#000000" stroke-width="3">BR</text>
+    </g>
+
+    <g id="handle3" data-handle="3" class="corner-handle pointer-events-auto">
+      <circle cx="0" cy="0" r="32" fill="rgba(0,0,0,0.01)" />
+      <circle class="handle-ring" cx="0" cy="0" r="15" fill="rgba(0, 0, 0, 0.8)" stroke="#00f5ff" stroke-width="2.5" />
+      <circle cx="0" cy="0" r="3.5" fill="#00f5ff" />
+      <text x="0" y="30" text-anchor="middle" fill="#00f5ff" font-family="monospace" font-size="11" font-weight="bold" paint-order="stroke" stroke="#000000" stroke-width="3">BL</text>
+    </g>
+  </svg>
+
+  <!-- Show Mode Brief Notification Toast -->
+  <div id="showModeToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-zinc-950/90 border border-cyan-400/40 text-cyan-200 text-xs font-medium tracking-wide shadow-2xl pointer-events-none opacity-0 transition-opacity duration-300">
+    Show Mode Active · Press <span class="font-bold text-white">H</span> or double-click screen to restore controls
+  </div>
+
+  <!-- Minimalist Dark Stage Calibration & Clock Control Dock -->
+  <div id="controlDock" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 w-max max-w-[97vw] transition-opacity duration-200">
+    <!-- Unobtrusive Active Corner Coordinate & Scale Readout Pill -->
+    <div id="coordReadout" class="flex items-center gap-2.5 px-3 py-1 rounded-full bg-zinc-950/85 backdrop-blur-md border border-white/15 text-[11px] font-mono text-zinc-300 shadow-lg">
+      <span class="flex items-center gap-1.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-cyan-400"></span>
+        <span id="activeHandleLabel" class="font-bold text-cyan-300">TL</span>
+        <span id="activeCoordsText" class="text-zinc-200">X: 0 · Y: 0</span>
+      </span>
+      <span class="text-zinc-600">|</span>
+      <span class="hidden sm:inline text-zinc-400">Arrows: 1px · Shift+Arrows: 10px</span>
+      <div class="flex items-center gap-1">
+        <button id="scaleDownBtn" type="button" title="Shrink Prop Circle (-)" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-zinc-200 text-xs font-bold cursor-pointer">−</button>
+        <span class="text-zinc-400 text-[10px]">SIZE</span>
+        <button id="scaleUpBtn" type="button" title="Expand Prop Circle (+)" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-zinc-200 text-xs font-bold cursor-pointer">+</button>
+      </div>
+    </div>
+
+    <!-- Main Dock Bar: Clock Playback + Stage Projection Mapping Controls -->
+    <div class="flex flex-wrap items-center justify-center gap-1.5 px-3 py-2 rounded-2xl sm:rounded-full bg-zinc-950/90 backdrop-blur-md border border-white/15 shadow-[0_10px_40px_rgba(0,0,0,0.95)]">
+      <!-- Clock Time & Playback Group -->
+      <div class="flex items-center gap-1 pr-1.5 border-r border-white/15">
+        <input
+          id="timeInput"
+          type="time"
+          step="1"
+          value="11:55:00"
+          aria-label="Clock Time"
+          class="bg-white/5 text-sky-100 text-xs sm:text-sm font-medium px-2.5 py-1.5 rounded-full focus:outline-none focus:ring-1 focus:ring-cyan-400 cursor-pointer"
+        />
+        <button
+          id="playBtn"
+          type="button"
+          title="Play / Pause Clock"
+          aria-label="Play or Pause"
+          class="w-8 h-8 flex items-center justify-center rounded-full text-sky-100 bg-white/5 hover:bg-sky-400/20 active:scale-95 transition text-xs font-semibold cursor-pointer"
+        >❚❚</button>
+        <button
+          id="speedBtn"
+          type="button"
+          title="Cycle Time Speed (1x, 60x, 600x)"
+          aria-label="Animation Speed"
+          class="min-w-[2.9rem] h-8 px-2 flex items-center justify-center rounded-full text-sky-200 bg-white/5 hover:bg-sky-400/20 active:scale-95 transition text-xs font-semibold tracking-wide tabular-nums cursor-pointer"
+        >1x</button>
+      </div>
+
+      <!-- Stage Projection Controls -->
+      <div class="flex flex-wrap items-center justify-center gap-1">
+        <button
+          id="gridBtn"
+          type="button"
+          title="Toggle Calibration Target Grid (G)"
+          class="px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-cyan-500/25 text-cyan-200 border border-cyan-400/50"
+        >Grid (G)</button>
+
+        <button
+          id="maskBtn"
+          type="button"
+          title="Toggle Prop Isolation / Anti-Spill Blackout (M)"
+          class="px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-emerald-500/25 text-emerald-200 border border-emerald-400/50"
+        >Mask Spill (M)</button>
+
+        <button
+          id="flipHBtn"
+          type="button"
+          title="Horizontal Mirror for Rear Projection"
+          class="px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-white/5 text-zinc-200 hover:bg-white/15 border border-white/10"
+        >Flip H</button>
+
+        <button
+          id="flipVBtn"
+          type="button"
+          title="Vertical Mirror"
+          class="px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-white/5 text-zinc-200 hover:bg-white/15 border border-white/10"
+        >Flip V</button>
+
+        <button
+          id="fullscreenBtn"
+          type="button"
+          title="Toggle Fullscreen Projector Output (F)"
+          class="px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-white/5 text-zinc-200 hover:bg-white/15 border border-white/10"
+        >Fullscreen (F)</button>
+
+        <button
+          id="resetBtn"
+          type="button"
+          title="Center Circle & Reset Warp"
+          class="px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-white/5 text-amber-200 hover:bg-amber-500/20 border border-white/10"
+        >Reset</button>
+
+        <button
+          id="hideUiBtn"
+          type="button"
+          title="Enter Clean Show Mode / Hide All Controls (H)"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-fuchsia-500/25 text-fuchsia-200 hover:bg-fuchsia-500/40 border border-fuchsia-400/50"
+        >Hide UI (H)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const STORAGE_KEY = "cinderella_stage_projection_mapper_v1";
+      const BASE_SIZE = 800; // Source square dimension (0..800 x 0..800)
+      const ROMANS = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+      const SPEEDS = [1, 60, 600];
+
+      const el = (tag, attrs = {}) => {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        return node;
+      };
+
+      // =========================================================================
+      // 1. BUILD EXACT CINDERELLA CLOCK SVG & CALIBRATION TARGET OVERLAY
+      // =========================================================================
+
+      // Populate subtle pinpoint stars in outer corners (for Full Backdrop Mode)
+      const starfield = document.getElementById("starfield");
+      starfield.setAttribute("viewBox", "0 0 1000 1000");
+      let seed = 42;
+      const rand = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+      for (let i = 0; i < 85; i++) {
+        const x = rand() * 1000;
+        const y = rand() * 1000;
+        const dist = Math.hypot(x - 500, y - 500);
+        if (dist > 390) {
+          starfield.appendChild(el("circle", {
+            cx: x.toFixed(1),
+            cy: y.toFixed(1),
+            r: (0.7 + rand() * 1.4).toFixed(2),
+            fill: rand() > 0.35 ? "#9ec6fa" : "#e6f2ff",
+            opacity: (0.25 + rand() * 0.65).toFixed(2)
+          }));
+        }
+      }
+
+      // Build 12 medallions, Roman numerals, 12 filigree wedges, 4 cardinal beads & 4 inner tendrils
+      const ornament = document.getElementById("dialOrnament");
+      const calibrationTicks = document.getElementById("calibrationTicks");
+
+      for (let i = 0; i < 12; i++) {
+        const deg = i * 30;
+
+        // Symmetrical filigree wedge centered between medallions
+        ornament.appendChild(el("use", {
+          href: "#filigreeWedge",
+          transform: `rotate(${deg + 15})`
+        }));
+
+        // Medallion group rotated radially
+        const medGroup = el("g", { transform: `rotate(${deg})` });
+        medGroup.appendChild(el("circle", {
+          cx: "0",
+          cy: "-400",
+          r: "61",
+          fill: "none",
+          stroke: "#07090e",
+          "stroke-width": "10.5"
+        }));
+
+        const text = el("text", {
+          x: "0",
+          y: (-400 / 1.12).toFixed(2),
+          class: "roman-numeral",
+          "font-size": ROMANS[i].length >= 4 ? "64" : "70",
+          transform: "scale(0.86, 1.12)"
+        });
+        text.textContent = ROMANS[i];
+        medGroup.appendChild(text);
+        ornament.appendChild(medGroup);
+
+        // Calibration degree tick mark on outer prop ring (r=466)
+        const tickGroup = el("g", { transform: `rotate(${deg})` });
+        tickGroup.appendChild(el("line", {
+          x1: "0",
+          y1: "-450",
+          x2: "0",
+          y2: "-478",
+          stroke: deg % 90 === 0 ? "#ff00aa" : "#00f5ff",
+          "stroke-width": deg % 90 === 0 ? "4" : "2.5"
+        }));
+        calibrationTicks.appendChild(tickGroup);
+      }
+
+      // 4 cardinal inner dome beads (12, 3, 6, 9 o'clock) & 4 sweeping inner tendrils
+      for (let q = 0; q < 4; q++) {
+        const rot = q * 90;
+        ornament.appendChild(el("circle", {
+          cx: "0",
+          cy: "-333",
+          r: "12.5",
+          fill: "#07090e",
+          transform: `rotate(${rot})`
+        }));
+        ornament.appendChild(el("use", {
+          href: "#innerTendril",
+          transform: `rotate(${rot})`
+        }));
+      }
+
+      // =========================================================================
+      // 2. CLOCK PLAYBACK & SMOOTH ANIMATION LOOP
+      // =========================================================================
+
+      const hourHand = document.getElementById("hourHand");
+      const minuteHand = document.getElementById("minuteHand");
+      const timeInput = document.getElementById("timeInput");
+      const playBtn = document.getElementById("playBtn");
+      const speedBtn = document.getElementById("speedBtn");
+
+      let totalSeconds = 11 * 3600 + 55 * 60;
+      let isPlaying = true;
+      let speedIndex = 0;
+      let lastTimestamp = null;
+
+      const formatTime = (secs) => {
+        const wrapped = ((Math.floor(secs) % 86400) + 86400) % 86400;
+        const h = String(Math.floor(wrapped / 3600)).padStart(2, "0");
+        const m = String(Math.floor((wrapped % 3600) / 60)).padStart(2, "0");
+        const s = String(wrapped % 60).padStart(2, "0");
+        return `${h}:${m}:${s}`;
+      };
+
+      const renderHands = () => {
+        const wrapped = ((totalSeconds % 43200) + 43200) % 43200;
+        const minuteAngle = ((wrapped % 3600) / 3600) * 360;
+        const hourAngle = (wrapped / 43200) * 360;
+        hourHand.setAttribute("transform", `rotate(${hourAngle.toFixed(3)})`);
+        minuteHand.setAttribute("transform", `rotate(${minuteAngle.toFixed(3)})`);
+
+        if (document.activeElement !== timeInput) {
+          const formatted = formatTime(totalSeconds);
+          if (timeInput.value !== formatted) timeInput.value = formatted;
+        }
+      };
+
+      const parseInputTime = () => {
+        if (!timeInput.value) return;
+        const [h = 0, m = 0, s = 0] = timeInput.value.split(":").map(Number);
+        totalSeconds = h * 3600 + m * 60 + s;
+        renderHands();
+      };
+
+      timeInput.addEventListener("input", parseInputTime);
+      timeInput.addEventListener("change", parseInputTime);
+
+      playBtn.addEventListener("click", () => {
+        isPlaying = !isPlaying;
+        playBtn.textContent = isPlaying ? "❚❚" : "▶";
+        lastTimestamp = null;
+      });
+
+      speedBtn.addEventListener("click", () => {
+        speedIndex = (speedIndex + 1) % SPEEDS.length;
+        speedBtn.textContent = `${SPEEDS[speedIndex]}x`;
+        saveState();
+      });
+
+      const tick = (now) => {
+        if (isPlaying) {
+          if (lastTimestamp !== null) {
+            const dt = (now - lastTimestamp) / 1000;
+            totalSeconds = (totalSeconds + dt * SPEEDS[speedIndex]) % 86400;
+            renderHands();
+          }
+          lastTimestamp = now;
+        }
+        requestAnimationFrame(tick);
+      };
+
+      renderHands();
+      requestAnimationFrame(tick);
+
+      // =========================================================================
+      // 3. 2D PROJECTIVE HOMOGRAPHY SOLVER (GAUSSIAN ELIMINATION -> CSS MATRIX3D)
+      // =========================================================================
+
+      /**
+       * Solves an 8x8 linear system A * x = b using Gaussian elimination with partial pivoting.
+       * Returns the 8-element solution vector or null if matrix is singular.
+       */
+      function solveLinear8x8(A, b) {
+        const n = 8;
+        const M = A.map((row, i) => [...row, b[i]]);
+
+        for (let col = 0; col < n; col++) {
+          // Partial pivoting for numerical stability
+          let pivotRow = col;
+          let maxVal = Math.abs(M[col][col]);
+          for (let row = col + 1; row < n; row++) {
+            const absVal = Math.abs(M[row][col]);
+            if (absVal > maxVal) {
+              maxVal = absVal;
+              pivotRow = row;
+            }
+          }
+
+          if (maxVal < 1e-10) return null; // Degenerate / collinear points
+
+          if (pivotRow !== col) {
+            const tmp = M[col];
+            M[col] = M[pivotRow];
+            M[pivotRow] = tmp;
+          }
+
+          // Eliminate below
+          for (let row = col + 1; row < n; row++) {
+            const factor = M[row][col] / M[col][col];
+            for (let k = col; k <= n; k++) {
+              M[row][k] -= factor * M[col][k];
+            }
+          }
+        }
+
+        // Back substitution
+        const x = new Array(n).fill(0);
+        for (let i = n - 1; i >= 0; i--) {
+          let sum = M[i][n];
+          for (let j = i + 1; j < n; j++) {
+            sum -= M[i][j] * x[j];
+          }
+          x[i] = sum / M[i][i];
+        }
+        return x;
+      }
+
+      /**
+       * Computes a 3x3 homography H mapping source square (0,0)-(W,H) to dstPts [TL, TR, BR, BL].
+       * Returns { H, cssMatrix3d } or null if singular.
+       */
+      function computeHomography(W, H_dim, dstPts) {
+        const srcPts = [
+          { x: 0, y: 0 },
+          { x: W, y: 0 },
+          { x: W, y: H_dim },
+          { x: 0, y: H_dim }
+        ];
+
+        const A = [];
+        const b = [];
+
+        for (let i = 0; i < 4; i++) {
+          const u = srcPts[i].x;
+          const v = srcPts[i].y;
+          const x = dstPts[i].x;
+          const y = dstPts[i].y;
+
+          A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]);
+          b.push(x);
+
+          A.push([0, 0, 0, u, v, 1, -u * y, -v * y]);
+          b.push(y);
+        }
+
+        const h = solveLinear8x8(A, b);
+        if (!h) return null;
+
+        // 3x3 Homography matrix:
+        // [ h0  h1  h2 ]
+        // [ h3  h4  h5 ]
+        // [ h6  h7  1  ]
+        const H = [
+          [h[0], h[1], h[2]],
+          [h[3], h[4], h[5]],
+          [h[6], h[7], 1]
+        ];
+
+        // Column-major CSS matrix3d for 2D projective warp (z stays 0 to prevent near/far clipping)
+        const cssMatrix3d = `matrix3d(${[
+          h[0], h[3], 0, h[6],
+          h[1], h[4], 0, h[7],
+          0,    0,    1, 0,
+          h[2], h[5], 0, 1
+        ].map(n => Number(n.toFixed(10))).join(", ")})`;
+
+        return { H, cssMatrix3d };
+      }
+
+      /**
+       * Projects a point (u, v) in source coordinates through 3x3 homography H into screen coordinates.
+       */
+      function projectPoint(H, u, v) {
+        const w = H[2][0] * u + H[2][1] * v + H[2][2];
+        if (Math.abs(w) < 1e-9) return { x: 0, y: 0 };
+        return {
+          x: (H[0][0] * u + H[0][1] * v + H[0][2]) / w,
+          y: (H[1][0] * u + H[1][1] * v + H[1][2]) / w
+        };
+      }
+
+      // =========================================================================
+      // 4. PROJECTION STATE, HANDLES, DRAGGING & STAGE CALIBRATION CONTROLS
+      // =========================================================================
+
+      const warpPlane = document.getElementById("warpPlane");
+      const flipContainer = document.getElementById("flipContainer");
+      const calibrationPlaneSvg = document.getElementById("calibrationPlaneSvg");
+      const handlesOverlay = document.getElementById("handlesOverlay");
+      const quadDragArea = document.getElementById("quadDragArea");
+      const haloCircle = document.getElementById("haloCircle");
+      const controlDock = document.getElementById("controlDock");
+      const showModeToast = document.getElementById("showModeToast");
+
+      const handleEls = [
+        document.getElementById("handle0"),
+        document.getElementById("handle1"),
+        document.getElementById("handle2"),
+        document.getElementById("handle3")
+      ];
+      const handleCenterEl = document.getElementById("handleCenter");
+
+      const activeHandleLabel = document.getElementById("activeHandleLabel");
+      const activeCoordsText = document.getElementById("activeCoordsText");
+
+      const gridBtn = document.getElementById("gridBtn");
+      const maskBtn = document.getElementById("maskBtn");
+      const flipHBtn = document.getElementById("flipHBtn");
+      const flipVBtn = document.getElementById("flipVBtn");
+      const fullscreenBtn = document.getElementById("fullscreenBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const hideUiBtn = document.getElementById("hideUiBtn");
+      const scaleUpBtn = document.getElementById("scaleUpBtn");
+      const scaleDownBtn = document.getElementById("scaleDownBtn");
+
+      const getDefaultCorners = () => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const size = Math.min(vw, vh) * 0.72;
+        const cx = vw / 2;
+        const cy = vh / 2 - 18;
+        const half = size / 2;
+        return [
+          { x: Math.round(cx - half), y: Math.round(cy - half) }, // TL
+          { x: Math.round(cx + half), y: Math.round(cy - half) }, // TR
+          { x: Math.round(cx + half), y: Math.round(cy + half) }, // BR
+          { x: Math.round(cx - half), y: Math.round(cy + half) }  // BL
+        ];
+      };
+
+      let state = {
+        corners: getDefaultCorners(),
+        selectedHandle: "0", // "0" | "1" | "2" | "3" | "CENTER"
+        gridVisible: true,
+        propMask: true,      // true = pure #000000 outside circle (zero stage light spill)
+        flipH: false,
+        flipV: false,
+        showMode: false
+      };
+
+      let currentHomography = null;
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            corners: state.corners,
+            gridVisible: state.gridVisible,
+            propMask: state.propMask,
+            flipH: state.flipH,
+            flipV: state.flipV,
+            speedIndex
+          }));
+        } catch (_) {
+          // Ignore storage quota / privacy mode errors
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.corners) && parsed.corners.length === 4) {
+            const valid = parsed.corners.every(p => typeof p.x === "number" && typeof p.y === "number" && Number.isFinite(p.x) && Number.isFinite(p.y));
+            if (valid) state.corners = parsed.corners;
+          }
+          if (typeof parsed.gridVisible === "boolean") state.gridVisible = parsed.gridVisible;
+          if (typeof parsed.propMask === "boolean") state.propMask = parsed.propMask;
+          if (typeof parsed.flipH === "boolean") state.flipH = parsed.flipH;
+          if (typeof parsed.flipV === "boolean") state.flipV = parsed.flipV;
+          if (typeof parsed.speedIndex === "number" && SPEEDS[parsed.speedIndex] !== undefined) {
+            speedIndex = parsed.speedIndex;
+            speedBtn.textContent = `${SPEEDS[speedIndex]}x`;
+          }
+        } catch (_) {
+          // Fallback to defaults
+        }
+      }
+
+      function getProjectiveCenter() {
+        if (currentHomography) {
+          return projectPoint(currentHomography, BASE_SIZE / 2, BASE_SIZE / 2);
+        }
+        const sum = state.corners.reduce((acc, p) => ({ x: acc.x + p.x, y: acc.y + p.y }), { x: 0, y: 0 });
+        return { x: sum.x / 4, y: sum.y / 4 };
+      }
+
+      function updateReadout() {
+        const names = { "0": "TL", "1": "TR", "2": "BR", "3": "BL", "CENTER": "CENTER" };
+        activeHandleLabel.textContent = names[state.selectedHandle] || "TL";
+
+        if (state.selectedHandle === "CENTER") {
+          const c = getProjectiveCenter();
+          activeCoordsText.textContent = `X: ${Math.round(c.x)} · Y: ${Math.round(c.y)}`;
+        } else {
+          const idx = Number(state.selectedHandle);
+          const pt = state.corners[idx];
+          activeCoordsText.textContent = `X: ${Math.round(pt.x)} · Y: ${Math.round(pt.y)}`;
+        }
+      }
+
+      function updateHandleSelectionStyles() {
+        handleEls.forEach((g, idx) => {
+          const ring = g.querySelector(".handle-ring");
+          const isSelected = state.selectedHandle === String(idx);
+          ring.setAttribute("stroke", isSelected ? "#ff00aa" : "#00f5ff");
+          ring.setAttribute("r", isSelected ? "17" : "14");
+          ring.classList.toggle("selected-pulse", isSelected);
+        });
+
+        const centerRing = handleCenterEl.querySelector(".handle-ring");
+        const centerSelected = state.selectedHandle === "CENTER";
+        centerRing.setAttribute("stroke", centerSelected ? "#00f5ff" : "#ff00aa");
+        centerRing.setAttribute("r", centerSelected ? "17" : "14");
+        centerRing.classList.toggle("selected-pulse", centerSelected);
+      }
+
+      function renderProjection() {
+        // 1. Compute and apply CSS matrix3d homography
+        const result = computeHomography(BASE_SIZE, BASE_SIZE, state.corners);
+        if (result) {
+          currentHomography = result.H;
+          warpPlane.style.transform = result.cssMatrix3d;
+        }
+
+        // 2. Apply Rear-Projection Horizontal/Vertical Flip inside the warped plane
+        const sx = state.flipH ? -1 : 1;
+        const sy = state.flipV ? -1 : 1;
+        flipContainer.style.transform = `scale(${sx}, ${sy})`;
+
+        // 3. Position screen-space corner handles & quad polygon
+        state.corners.forEach((pt, idx) => {
+          handleEls[idx].setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+        });
+
+        const centerPt = getProjectiveCenter();
+        handleCenterEl.setAttribute("transform", `translate(${centerPt.x.toFixed(1)}, ${centerPt.y.toFixed(1)})`);
+
+        quadDragArea.setAttribute(
+          "points",
+          state.corners.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")
+        );
+
+        // 4. Toggle Prop Isolation / Anti-Spill Blackout
+        if (state.propMask) {
+          starfield.classList.add("hidden");
+          haloCircle.classList.add("hidden");
+        } else {
+          starfield.classList.remove("hidden");
+          haloCircle.classList.remove("hidden");
+        }
+
+        // 5. Toggle Calibration Grid & Show Mode visibility
+        const showCalibration = state.gridVisible && !state.showMode;
+        calibrationPlaneSvg.style.display = showCalibration ? "block" : "none";
+        handlesOverlay.style.display = state.showMode ? "none" : "block";
+        controlDock.style.display = state.showMode ? "none" : "flex";
+
+        // 6. Update active button pill aesthetics
+        setToggleBtnStyle(gridBtn, state.gridVisible, "cyan");
+        setToggleBtnStyle(maskBtn, state.propMask, "emerald");
+        setToggleBtnStyle(flipHBtn, state.flipH, "amber");
+        setToggleBtnStyle(flipVBtn, state.flipV, "amber");
+
+        updateHandleSelectionStyles();
+        updateReadout();
+      }
+
+      function setToggleBtnStyle(btn, active, color) {
+        const palettes = {
+          cyan: active
+            ? "px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-cyan-500/25 text-cyan-200 border border-cyan-400/60"
+            : "px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-white/5 text-zinc-300 hover:bg-white/15 border border-white/10",
+          emerald: active
+            ? "px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-emerald-500/25 text-emerald-200 border border-emerald-400/60"
+            : "px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-white/5 text-zinc-300 hover:bg-white/15 border border-white/10",
+          amber: active
+            ? "px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-amber-500/25 text-amber-200 border border-amber-400/60"
+            : "px-2.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-white/5 text-zinc-200 hover:bg-white/15 border border-white/10"
+        };
+        btn.className = palettes[color];
+      }
+
+      // =========================================================================
+      // 5. POINTER DRAGGING (CORNERS, CENTER HUB, & INTERIOR QUAD TRANSLATION)
+      // =========================================================================
+
+      let dragContext = null;
+
+      function startDrag(mode, clientX, clientY, pointerId, targetEl) {
+        state.selectedHandle = mode;
+        dragContext = {
+          mode,
+          startX: clientX,
+          startY: clientY,
+          initialCorners: state.corners.map(p => ({ ...p }))
+        };
+        if (targetEl && targetEl.setPointerCapture) {
+          try { targetEl.setPointerCapture(pointerId); } catch (_) {}
+        }
+        renderProjection();
+      }
+
+      handleEls.forEach((g, idx) => {
+        g.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          startDrag(String(idx), e.clientX, e.clientY, e.pointerId, g);
+        });
+      });
+
+      handleCenterEl.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        startDrag("CENTER", e.clientX, e.clientY, e.pointerId, handleCenterEl);
+      });
+
+      quadDragArea.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        startDrag("CENTER", e.clientX, e.clientY, e.pointerId, quadDragArea);
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!dragContext) return;
+        const dx = e.clientX - dragContext.startX;
+        const dy = e.clientY - dragContext.startY;
+
+        if (dragContext.mode === "CENTER") {
+          state.corners = dragContext.initialCorners.map(p => ({
+            x: p.x + dx,
+            y: p.y + dy
+          }));
+        } else {
+          const idx = Number(dragContext.mode);
+          state.corners[idx] = {
+            x: dragContext.initialCorners[idx].x + dx,
+            y: dragContext.initialCorners[idx].y + dy
+          };
+        }
+
+        renderProjection();
+      });
+
+      const endDrag = () => {
+        if (!dragContext) return;
+        dragContext = null;
+        saveState();
+      };
+
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+
+      // =========================================================================
+      // 6. UNIFORM SCALING AROUND CENTER, KEYBOARD NUDGING & HOTKEYS
+      // =========================================================================
+
+      function scaleCorners(factor) {
+        const center = getProjectiveCenter();
+        state.corners = state.corners.map(p => ({
+          x: center.x + (p.x - center.x) * factor,
+          y: center.y + (p.y - center.y) * factor
+        }));
+        renderProjection();
+        saveState();
+      }
+
+      function nudgeSelected(dx, dy) {
+        if (state.selectedHandle === "CENTER") {
+          state.corners = state.corners.map(p => ({ x: p.x + dx, y: p.y + dy }));
+        } else {
+          const idx = Number(state.selectedHandle);
+          state.corners[idx].x += dx;
+          state.corners[idx].y += dy;
+        }
+        renderProjection();
+        saveState();
+      }
+
+      function toggleShowMode(forceState) {
+        state.showMode = typeof forceState === "boolean" ? forceState : !state.showMode;
+        renderProjection();
+
+        if (state.showMode) {
+          showModeToast.style.opacity = "1";
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            showModeToast.style.opacity = "0";
+          }, 2400);
+        } else {
+          showModeToast.style.opacity = "0";
+        }
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      document.addEventListener("fullscreenchange", () => {
+        fullscreenBtn.textContent = document.fullscreenElement ? "Exit Full (F)" : "Fullscreen (F)";
+      });
+
+      // Control Dock Button Handlers
+      gridBtn.addEventListener("click", () => {
+        state.gridVisible = !state.gridVisible;
+        renderProjection();
+        saveState();
+      });
+
+      maskBtn.addEventListener("click", () => {
+        state.propMask = !state.propMask;
+        renderProjection();
+        saveState();
+      });
+
+      flipHBtn.addEventListener("click", () => {
+        state.flipH = !state.flipH;
+        renderProjection();
+        saveState();
+      });
+
+      flipVBtn.addEventListener("click", () => {
+        state.flipV = !state.flipV;
+        renderProjection();
+        saveState();
+      });
+
+      fullscreenBtn.addEventListener("click", toggleFullscreen);
+
+      resetBtn.addEventListener("click", () => {
+        state.corners = getDefaultCorners();
+        state.flipH = false;
+        state.flipV = false;
+        state.selectedHandle = "0";
+        renderProjection();
+        saveState();
+      });
+
+      hideUiBtn.addEventListener("click", () => toggleShowMode(true));
+
+      scaleUpBtn.addEventListener("click", () => scaleCorners(1.02));
+      scaleDownBtn.addEventListener("click", () => scaleCorners(1 / 1.02));
+
+      // Double-click anywhere on the stage to enter/exit Show Mode
+      document.body.addEventListener("dblclick", (e) => {
+        if (controlDock.contains(e.target)) return;
+        toggleShowMode();
+      });
+
+      // Keyboard Shortcuts & Fine 1px / 10px Nudging
+      window.addEventListener("keydown", (e) => {
+        // Allow normal typing when time input is focused
+        if (document.activeElement === timeInput) {
+          if (e.key === "Escape") timeInput.blur();
+          return;
+        }
+
+        const key = e.key;
+        const step = e.shiftKey ? 10 : 1;
+
+        if (key === "ArrowUp") {
+          e.preventDefault();
+          nudgeSelected(0, -step);
+        } else if (key === "ArrowDown") {
+          e.preventDefault();
+          nudgeSelected(0, step);
+        } else if (key === "ArrowLeft") {
+          e.preventDefault();
+          nudgeSelected(-step, 0);
+        } else if (key === "ArrowRight") {
+          e.preventDefault();
+          nudgeSelected(step, 0);
+        } else if (key === "+" || key === "=") {
+          e.preventDefault();
+          scaleCorners(e.shiftKey ? 1.05 : 1.01);
+        } else if (key === "-" || key === "_") {
+          e.preventDefault();
+          scaleCorners(e.shiftKey ? 1 / 1.05 : 1 / 1.01);
+        } else if (key === "Tab") {
+          e.preventDefault();
+          const order = ["0", "1", "2", "3", "CENTER"];
+          const nextIdx = (order.indexOf(state.selectedHandle) + 1) % order.length;
+          state.selectedHandle = order[nextIdx];
+          renderProjection();
+        } else if (key === "g" || key === "G") {
+          e.preventDefault();
+          state.gridVisible = !state.gridVisible;
+          renderProjection();
+          saveState();
+        } else if (key === "m" || key === "M") {
+          e.preventDefault();
+          state.propMask = !state.propMask;
+          renderProjection();
+          saveState();
+        } else if (key === "h" || key === "H") {
+          e.preventDefault();
+          toggleShowMode();
+        } else if (key === "f" || key === "F") {
+          e.preventDefault();
+          toggleFullscreen();
+        }
+      });
+
+      // Initialize from saved stage alignment and render initial frame
+      loadState();
+      renderProjection();
+    })();
+  </script>
+</body>
+</html>

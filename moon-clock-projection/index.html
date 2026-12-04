@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Cinderella Clock — Theatrical Projection Mapper</title>
+  <title>EXPERIMENT · Cinderella Clock — Theatrical Projection Mapper</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Pure stage black background & locked viewport for projector output */
@@ -40,15 +40,56 @@
       letter-spacing: -1.5px;
     }
 
-    /* 800x800 base projection plane warped via CSS matrix3d homography */
+    /* Base projection plane, warped via CSS matrix3d homography.
+       Its pixel size is set from BASE_SIZE in the script (search BASE_SIZE):
+       render resolution, NOT the size on stage, which the corner handles set. */
     #warpPlane {
       position: absolute;
       left: 0;
       top: 0;
-      width: 800px;
-      height: 800px;
+      width: 2048px;
+      height: 2048px;
       transform-origin: 0 0;
       will-change: transform;
+    }
+
+    #clock {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Only the hands move. Giving them their own compositor layer means a frame
+       of hand movement repaints a few thin strokes instead of the entire
+       filigree dial underneath — this is the fullscreen flicker fix. */
+    #handsLayer {
+      /* Geometry stated here rather than via utility classes, so the hands stay
+         registered to the dial even if the CDN stylesheet fails to load. */
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+
+      /* Ask for quality antialiasing rather than the speed-first default:
+         thin strokes turning slowly are exactly where that difference shows. */
+      shape-rendering: geometricPrecision;
+
+      /* DO NOT add will-change / translateZ / backface-visibility here.
+         ---------------------------------------------------------------
+         They promote this SVG to its own GPU layer, which Chrome must then
+         rasterise by itself and map through the parent's matrix3d. With an
+         orthogonal quad that is harmless. With a real projector quad the
+         transform is a perspective one, Chrome picks a single raster scale
+         for the whole layer, and under a strong warp that scale is far too
+         low over most of the dial — the hands' thick strokes fall below a
+         device pixel and Chrome draws them as hairlines. That is the thin
+         hands bug: the dial kept its weight because it is NOT promoted, and
+         the second hand looked fine only because it is drawn thin anyway.
+         Leaving the hands unpromoted means they rasterise with the dial, at
+         the plane's own scale. Repaint cost is handled instead by the angle
+         quantisation in renderHands(), which is cheaper than a second layer
+         and does not fight the perspective transform. */
     }
 
     /* Inner flip wrapper for rear-projection screens without moving physical corners */
@@ -177,6 +218,11 @@
           <circle cx="0" cy="0" r="336" fill="none" stroke="#07090e" stroke-width="12" />
         </g>
 
+      </svg>
+
+      <!-- Moving Hands Layer — own compositor layer, so the static dial above
+           is never repainted while the hands sweep (fixes Chrome fullscreen flicker) -->
+      <svg id="handsLayer" viewBox="-500 -500 1000 1000" class="absolute inset-0 w-full h-full pointer-events-none">
         <!-- Hour Hand (Shorter ornate pierced diamond hand) -->
         <g id="hourHand">
           <!-- Tail counterweight ring -->
@@ -207,6 +253,18 @@
           <!-- Pierced spear tip reaching inner ring -->
           <path d="M 0 -224 L -20 -266 L 0 -316 L 20 -266 Z" fill="none" stroke="#07090e" stroke-width="8" stroke-linejoin="round" />
           <path d="M 0 -312 L -4 -328 L 0 -334 L 4 -328 Z" fill="#07090e" />
+        </g>
+
+        <!-- Second Hand (slender sweep hand — EXPERIMENTAL) -->
+        <g id="secondHand">
+          <!-- Tail counterweight -->
+          <circle cx="0" cy="66" r="12" fill="none" stroke="#07090e" stroke-width="5" />
+          <!-- Slender shaft -->
+          <line x1="0" y1="84" x2="0" y2="-296" stroke="#07090e" stroke-width="4.5" stroke-linecap="round" />
+          <!-- Pierced ring node near tip -->
+          <circle cx="0" cy="-252" r="14" fill="none" stroke="#07090e" stroke-width="4" />
+          <!-- Spear tip -->
+          <path d="M 0 -292 L -6 -312 L 0 -332 L 6 -312 Z" fill="#07090e" />
         </g>
 
         <!-- Solid Black Central Hub Boss -->
@@ -289,7 +347,7 @@
 
   <!-- Show Mode Brief Notification Toast -->
   <div id="showModeToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-zinc-950/90 border border-cyan-400/40 text-cyan-200 text-xs font-medium tracking-wide shadow-2xl pointer-events-none opacity-0 transition-opacity duration-300">
-    Show Mode Active · Press <span class="font-bold text-white">H</span> or double-click screen to restore controls
+    Show Mode Active · <span class="font-bold text-white">&larr; &rarr;</span> hour · <span class="font-bold text-white">&uarr; &darr;</span> minute · <span class="font-bold text-white">H</span> or double-click to restore controls
   </div>
 
   <!-- Minimalist Dark Stage Calibration & Clock Control Dock -->
@@ -303,6 +361,8 @@
       </span>
       <span class="text-zinc-600">|</span>
       <span class="hidden sm:inline text-zinc-400">Arrows: 1px · Shift+Arrows: 10px</span>
+      <span class="text-zinc-600">|</span>
+      <span class="hidden md:inline text-amber-300/90">Cues: [ ] = &plusmn;1 min · { } = &plusmn;1 hr · Arrows cue in Show Mode</span>
       <div class="flex items-center gap-1">
         <button id="scaleDownBtn" type="button" title="Shrink Prop Circle (-)" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-zinc-200 text-xs font-bold cursor-pointer">−</button>
         <span class="text-zinc-400 text-[10px]">SIZE</span>
@@ -336,6 +396,46 @@
           aria-label="Animation Speed"
           class="min-w-[2.9rem] h-8 px-2 flex items-center justify-center rounded-full text-sky-200 bg-white/5 hover:bg-sky-400/20 active:scale-95 transition text-xs font-semibold tracking-wide tabular-nums cursor-pointer"
         >1x</button>
+      </div>
+
+      <!-- EXPERIMENTAL: Cue-Step Group (animated sweeps for stage cues) -->
+      <div class="flex items-center gap-1 pr-1.5 border-r border-white/15">
+        <button
+          id="minusHourBtn"
+          type="button"
+          title="Back one hour — minute hand sweeps backwards ({)"
+          class="h-8 px-2 flex items-center justify-center rounded-full text-amber-200 bg-white/5 hover:bg-amber-400/20 active:scale-95 transition text-xs font-semibold tabular-nums cursor-pointer"
+        >&minus;1h</button>
+        <button
+          id="minusMinBtn"
+          type="button"
+          title="Back one minute — second hand sweeps backwards ([)"
+          class="h-8 px-2 flex items-center justify-center rounded-full text-sky-200 bg-white/5 hover:bg-sky-400/20 active:scale-95 transition text-xs font-semibold tabular-nums cursor-pointer"
+        >&minus;1m</button>
+        <button
+          id="plusMinBtn"
+          type="button"
+          title="Advance one minute — second hand sweeps one full turn (])"
+          class="h-8 px-2 flex items-center justify-center rounded-full text-sky-200 bg-white/5 hover:bg-sky-400/20 active:scale-95 transition text-xs font-semibold tabular-nums cursor-pointer"
+        >+1m</button>
+        <button
+          id="plusHourBtn"
+          type="button"
+          title="Advance one hour — minute hand sweeps one full turn (})"
+          class="h-8 px-2 flex items-center justify-center rounded-full text-amber-200 bg-white/5 hover:bg-amber-400/20 active:scale-95 transition text-xs font-semibold tabular-nums cursor-pointer"
+        >+1h</button>
+        <button
+          id="sweepBtn"
+          type="button"
+          title="Cycle Cue Sweep Duration (snap, 0.8s, 1.5s, 3s)"
+          class="min-w-[3.5rem] h-8 px-2 flex items-center justify-center rounded-full text-zinc-200 bg-white/5 hover:bg-white/15 active:scale-95 transition text-xs font-semibold tabular-nums cursor-pointer"
+        >1.5s</button>
+        <button
+          id="secHandBtn"
+          type="button"
+          title="Show / Hide Second Hand"
+          class="h-8 px-2 flex items-center justify-center rounded-full text-xs font-semibold transition cursor-pointer bg-sky-500/25 text-sky-200 border border-sky-400/50"
+        >Sec</button>
       </div>
 
       <!-- Stage Projection Controls -->
@@ -396,7 +496,20 @@
     (() => {
       const SVG_NS = "http://www.w3.org/2000/svg";
       const STORAGE_KEY = "cinderella_stage_projection_mapper_v1";
-      const BASE_SIZE = 800; // Source square dimension (0..800 x 0..800)
+      // Source square dimension (0..BASE_SIZE x 0..BASE_SIZE).
+      //
+      // This is RENDER RESOLUTION, not stage size — the corner handles decide how
+      // big the clock lands on the prop, and they work in screen pixels, so
+      // changing this never disturbs an existing calibration.
+      //
+      // At the original 800 the plane was upscaled by the projector matrix, so the
+      // hands' thin strokes fell on fractional device pixels and their edges gained
+      // and lost a pixel of coverage as they turned — read as the lines flickering
+      // in thickness. Rendering at projector-scale resolution steadies them.
+      //
+      // One knob, two directions: raise it (2560, 3072) for a 4K projector if the
+      // strokes still shimmer; lower it (1200) if an older show PC drops frames.
+      const BASE_SIZE = 2048;
       const ROMANS = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
       const SPEEDS = [1, 60, 600];
 
@@ -500,14 +613,34 @@
 
       const hourHand = document.getElementById("hourHand");
       const minuteHand = document.getElementById("minuteHand");
+      const secondHand = document.getElementById("secondHand");
       const timeInput = document.getElementById("timeInput");
       const playBtn = document.getElementById("playBtn");
       const speedBtn = document.getElementById("speedBtn");
+
+      // EXPERIMENTAL cue-step controls
+      const minusHourBtn = document.getElementById("minusHourBtn");
+      const minusMinBtn = document.getElementById("minusMinBtn");
+      const plusMinBtn = document.getElementById("plusMinBtn");
+      const plusHourBtn = document.getElementById("plusHourBtn");
+      const sweepBtn = document.getElementById("sweepBtn");
+      const secHandBtn = document.getElementById("secHandBtn");
+
+      // Cue sweep durations in seconds (0 = snap instantly, no animation)
+      const SWEEPS = [0, 0.8, 1.5, 3];
+      const sweepLabel = (d) => (d === 0 ? "Snap" : `${d}s`);
 
       let totalSeconds = 11 * 3600 + 55 * 60;
       let isPlaying = true;
       let speedIndex = 0;
       let lastTimestamp = null;
+
+      // EXPERIMENTAL cue-step state
+      const IDLE_RENDER_MS = 200; // repaint cadence when no hand visibly moves
+      let lastRenderAt = 0;
+      let sweepIndex = 2;
+      let showSeconds = true;
+      let cueSweep = null; // { from, to, start, dur } while a cue sweep is in flight
 
       const formatTime = (secs) => {
         const wrapped = ((Math.floor(secs) % 86400) + 86400) % 86400;
@@ -517,12 +650,43 @@
         return `${h}:${m}:${s}`;
       };
 
-      const renderHands = () => {
+      // Smallest rotation worth redrawing: about half a pixel of travel at the
+      // minute hand's tip, at the plane resolution above.
+      //
+      // Why this exists: at 1x the minute hand turns 0.1 deg/sec and the hour hand
+      // 0.008 deg/sec, so every frame nudged them a tiny fraction of a pixel.
+      // Redrawing a near-stationary thick stroke at a slightly different sub-pixel
+      // offset changes which pixels its edges partly cover, and the eye reads that
+      // as the line pulsing in thickness. Holding the hand at one exact angle until
+      // it has earned a visible step means identical geometry, identical pixels,
+      // and no shimmer. The second hand never needs this: it moves far enough each
+      // frame to be genuine motion rather than sub-pixel drift.
+      const ANGLE_EPSILON = 0.04;
+      let appliedHourAngle = null;
+      let appliedMinuteAngle = null;
+
+      const movedEnough = (next, applied) =>
+        applied === null || Math.abs(next - applied) >= ANGLE_EPSILON;
+
+      const renderHands = (force = false) => {
         const wrapped = ((totalSeconds % 43200) + 43200) % 43200;
         const minuteAngle = ((wrapped % 3600) / 3600) * 360;
         const hourAngle = (wrapped / 43200) * 360;
-        hourHand.setAttribute("transform", `rotate(${hourAngle.toFixed(3)})`);
-        minuteHand.setAttribute("transform", `rotate(${minuteAngle.toFixed(3)})`);
+        const secondAngle = ((wrapped % 60) / 60) * 360;
+
+        // The second hand is genuinely in motion — always redraw it.
+        secondHand.setAttribute("transform", `rotate(${secondAngle.toFixed(3)})`);
+
+        // The slow hands redraw only on a step big enough to change a pixel,
+        // or when a cue lands / a time is typed and the position must be exact.
+        if (force || movedEnough(hourAngle, appliedHourAngle)) {
+          hourHand.setAttribute("transform", `rotate(${hourAngle.toFixed(3)})`);
+          appliedHourAngle = hourAngle;
+        }
+        if (force || movedEnough(minuteAngle, appliedMinuteAngle)) {
+          minuteHand.setAttribute("transform", `rotate(${minuteAngle.toFixed(3)})`);
+          appliedMinuteAngle = minuteAngle;
+        }
 
         if (document.activeElement !== timeInput) {
           const formatted = formatTime(totalSeconds);
@@ -533,14 +697,61 @@
       const parseInputTime = () => {
         if (!timeInput.value) return;
         const [h = 0, m = 0, s = 0] = timeInput.value.split(":").map(Number);
+        cueSweep = null;
         totalSeconds = h * 3600 + m * 60 + s;
-        renderHands();
+        renderHands(true);
       };
 
       timeInput.addEventListener("input", parseInputTime);
       timeInput.addEventListener("change", parseInputTime);
 
+      // ---- EXPERIMENTAL: discrete cue steps with an animated hand sweep ----------
+      // +60s  -> the second hand walks one full revolution
+      // +3600s-> the minute hand walks one full revolution (hour hand creeps one hour)
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+      const stepBy = (deltaSeconds) => {
+        const dur = SWEEPS[sweepIndex];
+        // Stack repeated clicks: aim from where the previous cue was headed
+        const base = cueSweep ? cueSweep.to : totalSeconds;
+        const target = base + deltaSeconds;
+
+        if (dur === 0) {
+          cueSweep = null;
+          totalSeconds = ((target % 86400) + 86400) % 86400;
+          lastTimestamp = null;
+          renderHands(true);
+          return;
+        }
+        cueSweep = { from: totalSeconds, to: target, start: performance.now(), dur };
+      };
+
+      const setSecondHandVisible = (visible) => {
+        showSeconds = visible;
+        secondHand.style.display = visible ? "" : "none";
+        secHandBtn.className = visible
+          ? "h-8 px-2 flex items-center justify-center rounded-full text-xs font-semibold transition cursor-pointer bg-sky-500/25 text-sky-200 border border-sky-400/50"
+          : "h-8 px-2 flex items-center justify-center rounded-full text-xs font-semibold transition cursor-pointer bg-white/5 text-zinc-400 border border-white/10";
+      };
+
+      minusHourBtn.addEventListener("click", () => stepBy(-3600));
+      minusMinBtn.addEventListener("click", () => stepBy(-60));
+      plusMinBtn.addEventListener("click", () => stepBy(60));
+      plusHourBtn.addEventListener("click", () => stepBy(3600));
+
+      sweepBtn.addEventListener("click", () => {
+        sweepIndex = (sweepIndex + 1) % SWEEPS.length;
+        sweepBtn.textContent = sweepLabel(SWEEPS[sweepIndex]);
+        saveState();
+      });
+
+      secHandBtn.addEventListener("click", () => {
+        setSecondHandVisible(!showSeconds);
+        saveState();
+      });
+
       playBtn.addEventListener("click", () => {
+        cueSweep = null;
         isPlaying = !isPlaying;
         playBtn.textContent = isPlaying ? "❚❚" : "▶";
         lastTimestamp = null;
@@ -553,18 +764,36 @@
       });
 
       const tick = (now) => {
-        if (isPlaying) {
+        if (cueSweep) {
+          // A cue sweep owns the hands until it lands; free-run is suspended
+          const t = Math.min(1, (now - cueSweep.start) / (cueSweep.dur * 1000));
+          const eased = easeInOutCubic(t);
+          totalSeconds = cueSweep.from + (cueSweep.to - cueSweep.from) * eased;
+          renderHands();
+          if (t >= 1) {
+            totalSeconds = ((cueSweep.to % 86400) + 86400) % 86400;
+            cueSweep = null;
+            lastTimestamp = null;
+            renderHands(true);
+          }
+        } else if (isPlaying) {
           if (lastTimestamp !== null) {
             const dt = (now - lastTimestamp) / 1000;
             totalSeconds = (totalSeconds + dt * SPEEDS[speedIndex]) % 86400;
-            renderHands();
+            // Full frame rate only when something actually sweeps: a visible
+            // second hand, or fast-forward. Otherwise idle at ~5fps.
+            const idle = !showSeconds && SPEEDS[speedIndex] === 1;
+            if (!idle || now - lastRenderAt >= IDLE_RENDER_MS) {
+              renderHands();
+              lastRenderAt = now;
+            }
           }
           lastTimestamp = now;
         }
         requestAnimationFrame(tick);
       };
 
-      renderHands();
+      renderHands(true);
       requestAnimationFrame(tick);
 
       // =========================================================================
@@ -689,6 +918,9 @@
       // =========================================================================
 
       const warpPlane = document.getElementById("warpPlane");
+      // BASE_SIZE is the single source of truth for the plane's render resolution
+      warpPlane.style.width = `${BASE_SIZE}px`;
+      warpPlane.style.height = `${BASE_SIZE}px`;
       const flipContainer = document.getElementById("flipContainer");
       const calibrationPlaneSvg = document.getElementById("calibrationPlaneSvg");
       const handlesOverlay = document.getElementById("handlesOverlay");
@@ -754,7 +986,9 @@
             propMask: state.propMask,
             flipH: state.flipH,
             flipV: state.flipV,
-            speedIndex
+            speedIndex,
+            sweepIndex,
+            showSeconds
           }));
         } catch (_) {
           // Ignore storage quota / privacy mode errors
@@ -778,6 +1012,12 @@
             speedIndex = parsed.speedIndex;
             speedBtn.textContent = `${SPEEDS[speedIndex]}x`;
           }
+          if (typeof parsed.sweepIndex === "number" && SWEEPS[parsed.sweepIndex] !== undefined) {
+            sweepIndex = parsed.sweepIndex;
+          }
+          if (typeof parsed.showSeconds === "boolean") showSeconds = parsed.showSeconds;
+          sweepBtn.textContent = sweepLabel(SWEEPS[sweepIndex]);
+          setSecondHandVisible(showSeconds);
         } catch (_) {
           // Fallback to defaults
         }
@@ -1065,18 +1305,26 @@
         const key = e.key;
         const step = e.shiftKey ? 10 : 1;
 
+        // EXPERIMENTAL — dual-purpose arrows, decided by which mode we are in:
+        //   Dock visible (rigging)  : arrows nudge the selected corner, as always.
+        //   Show Mode (no UI at all): arrows cue the clock, so the operator can
+        //                             drive it in the dark with nothing on screen.
+        // Shift+Arrows always nudge the stage alignment (10px), so a projector
+        // knocked mid-performance can still be corrected without showing the dock.
+        const cueWithArrows = state.showMode && !e.shiftKey;
+
         if (key === "ArrowUp") {
           e.preventDefault();
-          nudgeSelected(0, -step);
+          if (cueWithArrows) stepBy(60); else nudgeSelected(0, -step);
         } else if (key === "ArrowDown") {
           e.preventDefault();
-          nudgeSelected(0, step);
+          if (cueWithArrows) stepBy(-60); else nudgeSelected(0, step);
         } else if (key === "ArrowLeft") {
           e.preventDefault();
-          nudgeSelected(-step, 0);
+          if (cueWithArrows) stepBy(-3600); else nudgeSelected(-step, 0);
         } else if (key === "ArrowRight") {
           e.preventDefault();
-          nudgeSelected(step, 0);
+          if (cueWithArrows) stepBy(3600); else nudgeSelected(step, 0);
         } else if (key === "+" || key === "=") {
           e.preventDefault();
           scaleCorners(e.shiftKey ? 1.05 : 1.01);
@@ -1089,6 +1337,18 @@
           const nextIdx = (order.indexOf(state.selectedHandle) + 1) % order.length;
           state.selectedHandle = order[nextIdx];
           renderProjection();
+        } else if (key === "]") {
+          e.preventDefault();
+          stepBy(60);
+        } else if (key === "[") {
+          e.preventDefault();
+          stepBy(-60);
+        } else if (key === "}") {
+          e.preventDefault();
+          stepBy(3600);
+        } else if (key === "{") {
+          e.preventDefault();
+          stepBy(-3600);
         } else if (key === "g" || key === "G") {
           e.preventDefault();
           state.gridVisible = !state.gridVisible;
