@@ -134,6 +134,17 @@
       pointer-events: none;
       display: none;
     }
+
+    /* Blackout (B): pure black over everything, including the controls and the
+       mouse pointer, so nothing at all reaches the projector. */
+    #blackout {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 9999;
+      cursor: none;
+      display: none;
+    }
   </style>
 </head>
 <body class="relative w-screen h-screen bg-black overflow-hidden">
@@ -361,7 +372,7 @@
 
   <!-- Show Mode Brief Notification Toast -->
   <div id="showModeToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-zinc-950/90 border border-cyan-400/40 text-cyan-200 text-xs font-medium tracking-wide shadow-2xl pointer-events-none opacity-0 transition-opacity duration-300">
-    Show Mode Active · <span class="font-bold text-white">&larr; &rarr;</span> hour · <span class="font-bold text-white">&uarr; &darr;</span> minute · <span class="font-bold text-white">H</span> or double-click to restore controls
+    Show Mode Active · <span class="font-bold text-white">&larr; &rarr;</span> hour · <span class="font-bold text-white">&uarr; &darr;</span> minute · <span class="font-bold text-white">B</span> blackout · <span class="font-bold text-white">H</span> or double-click to restore controls
   </div>
 
   <!-- Minimalist Dark Stage Calibration & Clock Control Dock -->
@@ -376,7 +387,7 @@
       <span class="text-zinc-600">|</span>
       <span class="hidden sm:inline text-zinc-400">Arrows: 1px · Shift+Arrows: 10px</span>
       <span class="text-zinc-600">|</span>
-      <span class="hidden md:inline text-amber-300/90">Cues: [ ] = &plusmn;1 min · { } = &plusmn;1 hr · Arrows cue in Show Mode · W = hand weight · R = renderer</span>
+      <span class="hidden md:inline text-amber-300/90">Cues: [ ] = &plusmn;1 min · { } = &plusmn;1 hr · Arrows cue in Show Mode · W = hand weight · R = renderer · B = blackout</span>
       <div class="flex items-center gap-1">
         <button id="scaleDownBtn" type="button" title="Shrink Prop Circle (-)" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-zinc-200 text-xs font-bold cursor-pointer">−</button>
         <span class="text-zinc-400 text-[10px]">SIZE</span>
@@ -517,6 +528,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Blackout overlay (B) -->
+  <div id="blackout" aria-hidden="true"></div>
 
   <script>
     (() => {
@@ -1366,14 +1380,37 @@
       scaleUpBtn.addEventListener("click", () => scaleCorners(1.02));
       scaleDownBtn.addEventListener("click", () => scaleCorners(1 / 1.02));
 
+      // ---- Blackout (B) ---------------------------------------------------
+      // A snap to pure black, for scene changes. The clock keeps running and
+      // every cue key still works underneath, so the operator can black out,
+      // move the time, and bring the clock back already showing the new time.
+      // Deliberately not saved: a reload always comes up showing the clock.
+      const blackoutEl = document.getElementById("blackout");
+      let blackedOut = false;
+
+      const toggleBlackout = () => {
+        blackedOut = !blackedOut;
+        blackoutEl.style.display = blackedOut ? "block" : "none";
+      };
+
       // Double-click anywhere on the stage to enter/exit Show Mode
       document.body.addEventListener("dblclick", (e) => {
+        if (blackedOut) return; // a stray double-click must not change modes in the dark
         if (controlDock.contains(e.target)) return;
         toggleShowMode();
       });
 
       // Keyboard Shortcuts & Fine 1px / 10px Nudging
       window.addEventListener("keydown", (e) => {
+        // Blackout comes first: nothing, not even a focused time field, may block it.
+        // Modifier combos are left alone so browser shortcuts like Cmd/Ctrl+B still work.
+        if ((e.key === "b" || e.key === "B") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          e.preventDefault();
+          if (document.activeElement === timeInput) timeInput.blur();
+          toggleBlackout();
+          return;
+        }
+
         // Allow normal typing when time input is focused
         if (document.activeElement === timeInput) {
           if (e.key === "Escape") timeInput.blur();
