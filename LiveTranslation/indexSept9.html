@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Translator</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface-soft: #eef2f9;
+    --border: #d4dceb;
+    --accent: #002365;
+    --accent-dim: rgba(0, 35, 101, 0.14);
+    --accent2: #8a1621;
+    --text-primary: #333333;
+    --text-secondary: #5f6b84;
+    --recording: #8a1621;
+    --font-display: 'Open Sans', sans-serif;
+    --font-mono: 'Open Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── Setup Screen ─────────────────────────────────────────────────────── */
+  #setup-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1rem 1rem 1.5rem;
+    overflow-y: auto;
+  }
+
+  #setup-screen h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-align: center;
+    color: var(--accent);
+  }
+
+  #setup-screen h1 span {
+    color: var(--accent2);
+    font-style: normal;
+    font-weight: 800;
+  }
+
+  .setup-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .setup-logo {
+    width: min(360px, 72vw);
+    max-height: 150px;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .setup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    box-shadow: 0 10px 34px rgba(0, 35, 101, 0.08);
+  }
+
+  .field-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+  }
+
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+
+  .field-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.45rem;
+  }
+
+  .clear-key-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.65rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .clear-key-btn:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  .direction-toggle {
+    display: flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .direction-toggle button {
+    flex: 1;
+    padding: 0.75rem;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .direction-toggle button.active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .mode-toggle {
+    display: flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .mode-toggle button {
+    flex: 1;
+    padding: 0.75rem;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-toggle button.active {
+    background: var(--accent2);
+    color: white;
+    font-weight: 700;
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 1rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .start-btn:hover {
+    background: #163879;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0, 35, 101, 0.25);
+  }
+
+  /* ─── Shared header styles ─────────────────────────────────────────────── */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .logo-badge {
+    height: 34px;
+    background: var(--accent);
+    border-radius: 8px;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .logo-badge img {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  .lang-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    user-select: none;
+  }
+
+  .lang-badge:hover { border-color: var(--accent); }
+  .lang-badge .arrow { color: var(--accent); }
+
+  .auto-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(138, 22, 33, 0.08);
+    border: 1px solid rgba(138, 22, 33, 0.25);
+    border-radius: 20px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.7rem;
+    color: var(--accent2);
+    letter-spacing: 0.05em;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    transition: background 0.3s;
+  }
+
+  .status-dot.recording {
+    background: var(--recording);
+    box-shadow: 0 0 8px var(--recording);
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .status-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    min-width: 60px;
+  }
+
+  .control-btn {
+    padding: 0.5rem 1.25rem;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .control-btn.active {
+    background: var(--recording);
+    border-color: var(--recording);
+    color: white;
+    box-shadow: 0 0 16px rgba(138, 22, 33, 0.25);
+  }
+
+  .control-btn:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .icon-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .settings-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0.25rem;
+    transition: color 0.2s;
+  }
+
+  .settings-btn:hover { color: var(--text-primary); }
+
+  /* ─── Full Transcript View ─────────────────────────────────────────────── */
+  #app {
+    display: none;
+    flex-direction: column;
+    height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  .panels {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel:first-child {
+    border-right: 1px solid var(--border);
+  }
+
+  .panel-header {
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .panel-lang {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .panel-lang.source { color: var(--accent2); }
+  .panel-lang.target { color: var(--accent); }
+
+  .panel-indicator {
+    width: 4px;
+    height: 16px;
+    border-radius: 2px;
+  }
+
+  .panel-indicator.source { background: var(--accent2); }
+  .panel-indicator.target { background: var(--accent); }
+
+  .panel-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .panel-content::-webkit-scrollbar { width: 4px; }
+  .panel-content::-webkit-scrollbar-track { background: transparent; }
+  .panel-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .entry.entering { animation: fadeSlideIn 0.3s ease-out; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .entry-text {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+
+  .entry-time {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+    letter-spacing: 0.05em;
+  }
+
+  .entry.chunk-break {
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .detected-lang {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(138, 22, 33, 0.12);
+    color: var(--accent2);
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+
+  .live-box {
+    min-height: 72px;
+    padding: 0.75rem 1.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .live-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 0.3rem;
+  }
+
+  .live-text {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 2.2vw, 1.4rem);
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    min-height: 1.4em;
+  }
+
+  .live-text.has-content { color: var(--accent2); }
+  .live-text.translation.has-content { color: var(--accent); }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .empty-icon { font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.4; }
+  .empty-state p { font-size: 0.85rem; line-height: 1.6; max-width: 220px; }
+
+  /* ─── Subtitle Mode ────────────────────────────────────────────────────── */
+  #subtitle-app {
+    display: none;
+    flex-direction: column;
+    height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  .subtitle-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem 3rem 5rem;
+    gap: 1rem;
+    overflow: hidden;
+  }
+
+  .subtitle-prev {
+    opacity: 0.35;
+    transition: opacity 0.5s ease;
+    flex-shrink: 0;
+  }
+
+  .subtitle-prev.visible { opacity: 0.35; }
+
+  .sub-row {
+    display: flex;
+    gap: 3rem;
+    align-items: flex-start;
+  }
+
+  .sub-col {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sub-lang-tag {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 0.35rem;
+  }
+
+  .sub-lang-tag.source-tag { color: var(--accent2); }
+  .sub-lang-tag.target-tag { color: var(--accent); }
+
+  .subtitle-prev .sub-text {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.35;
+    font-size: clamp(1.1rem, 2.1vw, 1.8rem);
+    color: var(--text-primary);
+  }
+
+  .subtitle-prev .sub-text.target {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .subtitle-divider {
+    height: 1px;
+    background: var(--border);
+    flex-shrink: 0;
+    display: none;
+  }
+
+  .subtitle-current {
+    flex-shrink: 0;
+    animation: fadeSlideIn 0.35s ease-out;
+  }
+
+  .subtitle-current::-webkit-scrollbar { width: 3px; }
+  .subtitle-current::-webkit-scrollbar-track { background: transparent; }
+  .subtitle-current::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .subtitle-current .sub-text {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+    font-size: clamp(2rem, 4.3vw, 3.8rem);
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .subtitle-current .sub-text.target {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .subtitle-live {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0.65rem 3rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 3rem;
+  }
+
+  .subtitle-live-text {
+    flex: 1;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    color: var(--text-secondary);
+    line-height: 1.4;
+    min-height: 1.4em;
+  }
+
+  .subtitle-live-text.has-content.source { color: var(--accent2); }
+  .subtitle-live-text.has-content.target { color: var(--accent); }
+
+  /* ─── Toast ────────────────────────────────────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(140px);
+    background: var(--accent2);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    z-index: 999;
+    transition: transform 0.3s ease;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .app-header {
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.7rem 1rem;
+    }
+
+    .header-left, .header-right {
+      width: 100%;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .logo-badge {
+      height: 30px;
+      padding: 0.3rem 0.5rem;
+    }
+
+    .panels {
+      flex-direction: column;
+    }
+
+    .panel:first-child {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .subtitle-body {
+      justify-content: flex-end;
+      padding: 1rem;
+      padding-bottom: 4.2rem;
+      gap: 0.8rem;
+    }
+
+    .sub-row,
+    .subtitle-live {
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .subtitle-live {
+      padding: 0.6rem 1rem;
+    }
+
+    .subtitle-current .sub-text {
+      font-size: clamp(1.7rem, 7vw, 3rem);
+    }
+  }
+
+  /* --- Streaming pieces (clause-level chunks) ---------------------------- */
+  .entry.streaming {
+    position: relative;
+  }
+
+  .entry.streaming::before {
+    content: '';
+    position: absolute;
+    left: -0.75rem;
+    top: 0.35em;
+    bottom: 0.35em;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent2);
+    opacity: 0.5;
+    animation: barPulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes barPulse {
+    0%, 100% { opacity: 0.5; }
+    50%      { opacity: 0.15; }
+  }
+
+  .piece {
+    transition: color 0.25s ease, background 0.4s ease;
+  }
+
+  .piece.fresh {
+    background: rgba(138, 22, 33, 0.10);
+    border-radius: 3px;
+    box-shadow: 0 0 0 2px rgba(138, 22, 33, 0.10);
+  }
+
+  .entry-text.translation .piece.fresh {
+    background: rgba(0, 35, 101, 0.10);
+    box-shadow: 0 0 0 2px rgba(0, 35, 101, 0.10);
+  }
+
+  .piece.settled {
+    animation: pieceIn 0.28s ease-out;
+  }
+
+  @keyframes pieceIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* Waiting on the translation for this clause */
+  .piece.pending::after {
+    content: '\2022\2022\2022';
+    letter-spacing: 0.12em;
+    opacity: 0.35;
+    animation: dotPulse 1.1s ease-in-out infinite;
+  }
+
+  @keyframes dotPulse {
+    0%, 100% { opacity: 0.15; }
+    50%      { opacity: 0.55; }
+  }
+
+  .piece.failed {
+    color: var(--accent2);
+    opacity: 0.7;
+  }
+
+  /* Blinking caret on the not-yet-committed live text */
+  .live-text.has-content::after,
+  .subtitle-live-text.source.has-content::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 0.15em;
+    vertical-align: -0.12em;
+    background: currentColor;
+    animation: caret 1s steps(2, start) infinite;
+  }
+
+  @keyframes caret {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0; }
+  }
+
+  /* --- Usage / cost badge ------------------------------------------------ */
+  .usage-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(0, 35, 101, 0.06);
+    border: 1px solid var(--accent-dim);
+    border-radius: 20px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .usage-badge { display: none; }
+    .entry.streaming::before { left: -0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── Setup Screen ──────────────────────────────────────────────────────── -->
+<div id="setup-screen">
+  <div class="setup-brand">
+    <img class="setup-logo" src="assets/nido-full-eagle-logo-large.jpg" alt="Nido school logo" onerror="this.style.display='none'">
+    <h1>Live <span>Translator</span></h1>
+  </div>
+  <div class="setup-card">
+    <div>
+      <div class="field-label">Google Cloud Translation API Key</div>
+      <input type="password" id="api-key-input" placeholder="AIza..." autocomplete="off" />
+      <div class="field-actions">
+        <button class="clear-key-btn" type="button" onclick="clearSavedKey()">Clear Saved Key</button>
+      </div>
+    </div>
+    <div>
+      <div class="field-label">Language Pair</div>
+      <div class="direction-toggle" id="direction-toggle">
+        <button class="active" data-dir="en-es" onclick="setDirection(this)">EN → ES</button>
+        <button data-dir="es-en" onclick="setDirection(this)">ES → EN</button>
+      </div>
+    </div>
+    <div>
+      <div class="field-label">Display Mode</div>
+      <div class="mode-toggle" id="mode-toggle">
+        <button class="active" data-mode="full" onclick="setMode(this)">Full Transcript</button>
+        <button data-mode="subtitle" onclick="setMode(this)">Subtitle Bar</button>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startApp()">Start Session →</button>
+  </div>
+</div>
+
+<!-- ─── Full Transcript View ──────────────────────────────────────────────── -->
+<div id="app">
+  <div class="app-header">
+    <div class="header-left">
+      <div class="logo logo-badge">
+        <img src="assets/nido-logo-white-01.png" alt="Nido logo" onerror="this.closest('.logo-badge').style.display='none'">
+      </div>
+      <div class="lang-badge" onclick="toggleDirection()" title="Switch translation direction">
+        <span id="lang1-badge">EN</span>
+        <span class="arrow">→</span>
+        <span id="lang2-badge">ES</span>
+      </div>
+      <div class="auto-badge">Manual</div>
+      <span class="usage-badge" id="usage-badge" title="Characters sent to the Translation API">0 ch</span>
+    </div>
+    <div class="header-right">
+      <div class="status-dot" id="status-dot"></div>
+      <span class="status-label" id="status-label">Ready</span>
+      <button class="control-btn" id="mic-btn" onclick="toggleRecording()">● Start</button>
+      <button class="icon-btn" onclick="exportTranscript()" title="Download transcript (.txt)">⤓</button>
+      <button class="icon-btn" onclick="newSession()" title="Clear transcript / new session">↺</button>
+      <button class="icon-btn" onclick="switchToSubtitle()" title="Switch to subtitle mode">▤</button>
+      <button class="settings-btn" onclick="goToSetup()" title="Settings">⚙</button>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-indicator source"></div>
+        <span class="panel-lang source" id="panel-lang1-label">ENGLISH</span>
+      </div>
+      <div class="panel-content" id="source-content">
+        <div class="empty-state" id="source-empty">
+          <div class="empty-icon">🎤</div>
+          <p>Press Start (or hit Space) and begin speaking.</p>
+        </div>
+      </div>
+      <div class="live-box">
+        <div class="live-label">Listening…</div>
+        <div class="live-text" id="live-source"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-indicator target"></div>
+        <span class="panel-lang target" id="panel-lang2-label">SPANISH</span>
+      </div>
+      <div class="panel-content" id="target-content">
+        <div class="empty-state" id="target-empty">
+          <div class="empty-icon">💬</div>
+          <p>Translations appear here in real time.</p>
+        </div>
+      </div>
+      <div class="live-box">
+        <div class="live-label">Translating…</div>
+        <div class="live-text translation" id="live-target"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Subtitle View ─────────────────────────────────────────────────────── -->
+<div id="subtitle-app">
+  <div class="app-header">
+    <div class="header-left">
+      <div class="logo logo-badge">
+        <img src="assets/nido-logo-white-01.png" alt="Nido logo" onerror="this.closest('.logo-badge').style.display='none'">
+      </div>
+      <div class="lang-badge" onclick="toggleDirection()" title="Switch translation direction">
+        <span id="sub-lang1-badge">EN</span>
+        <span class="arrow">→</span>
+        <span id="sub-lang2-badge">ES</span>
+      </div>
+      <div class="auto-badge">Manual</div>
+      <span class="usage-badge" id="sub-usage-badge" title="Characters sent to the Translation API">0 ch</span>
+    </div>
+    <div class="header-right">
+      <div class="status-dot" id="sub-status-dot"></div>
+      <span class="status-label" id="sub-status-label">Ready</span>
+      <button class="control-btn" id="sub-mic-btn" onclick="toggleRecording()">● Start</button>
+      <button class="icon-btn" onclick="exportTranscript()" title="Download transcript (.txt)">⤓</button>
+      <button class="icon-btn" onclick="newSession()" title="Clear transcript / new session">↺</button>
+      <button class="icon-btn" onclick="switchToFull()" title="Switch to full transcript">▦</button>
+      <button class="settings-btn" onclick="goToSetup()" title="Settings">⚙</button>
+    </div>
+  </div>
+
+  <div class="subtitle-body">
+    <!-- Previous statement (faded) -->
+    <div class="subtitle-prev" id="sub-prev" style="display:none">
+      <div class="sub-row">
+        <div class="sub-col">
+          <div class="sub-lang-tag source-tag" id="sub-prev-tag1"></div>
+          <div class="sub-text" id="sub-prev-text1"></div>
+        </div>
+        <div class="sub-col">
+          <div class="sub-lang-tag target-tag" id="sub-prev-tag2"></div>
+          <div class="sub-text target" id="sub-prev-text2"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subtitle-divider" id="sub-divider"></div>
+
+    <!-- Current statement (large, prominent) -->
+    <div class="subtitle-current" id="sub-current" style="display:none">
+      <div class="sub-row">
+        <div class="sub-col">
+          <div class="sub-lang-tag source-tag" id="sub-current-tag1"></div>
+          <div class="sub-text" id="sub-current-text1"></div>
+        </div>
+        <div class="sub-col">
+          <div class="sub-lang-tag target-tag" id="sub-current-tag2"></div>
+          <div class="sub-text target" id="sub-current-text2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live interim at bottom -->
+  <div class="subtitle-live">
+    <div class="subtitle-live-text source" id="sub-live-source"></div>
+    <div class="subtitle-live-text target" id="sub-live-target"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  'use strict';
+
+  // ===========================================================================
+  //  CONFIG - streaming granularity lives here
+  // ===========================================================================
+  const CFG = {
+    TAIL_WORDS:        3,    // trailing interim words held back (SR revises these)
+    MIN_CLAUSE_WORDS:  4,    // never cut a clause shorter than this
+    SOFT_MAX_WORDS:    8,    // past this, punctuation or a conjunction may end a clause
+    HARD_MAX_WORDS:   12,    // past this, break at a word boundary regardless
+    PAUSE_FLUSH_MS:  550,    // silence -> commit the partial clause
+    SEGMENT_GAP_MS: 1800,    // silence -> start a new paragraph block
+    SEGMENT_MAX_WORDS: 45,   // long monologue -> start a new block anyway
+    INTERIM_MS:      500,    // live-preview translation throttle
+    BATCH_MAX:         8,    // clauses per Translate request
+    BATCH_WAIT_MS:    80,    // gather window before firing a request
+    MAX_SEGMENTS:    400,    // transcript cap (memory + localStorage)
+    SAVE_DEBOUNCE_MS: 500,
+    CACHE_MAX:       800,
+  };
+
+  // ===========================================================================
+  //  STATE
+  // ===========================================================================
+  let apiKey = '';
+  let lang1 = 'en';
+  let lang2 = 'es';
+  let recognition = null;
+  let isRecording = false;
+  let displayMode = 'full';
+
+  let segments = [];          // [{ id, time, pieces:[{en,es}], srcSpans, tgtSpans, el }]
+  let currentSegment = null;
+  let entryCounter = 0;
+
+  let pendingText = '';              // recognised but not yet cut into a clause
+  const consumedWords = new Map();   // SR result index -> words already consumed
+  let liveResult = null;             // newest non-final result: { index, words }
+  let flushTimer = null;
+  let segmentTimer = null;
+  let saveTimer = null;
+
+  let interimTimer = null;
+  let interimAbort = null;
+  let lastInterimSent = '';
+
+  let batchQueue = [];
+  let batchTimer = null;
+  const tCache = new Map();
+  let charsTranslated = 0;
+  let restartTimes = [];
+  let stickToBottom = true;
+
+  const STORAGE_KEYS = {
+    apiKey: 'liveTranslator.apiKey',
+    direction: 'liveTranslator.direction',
+    mode: 'liveTranslator.mode',
+    transcript: 'liveTranslator.transcript',
+  };
+
+  const RECOG_LOCALES = { en: 'en-US', es: 'es-ES' };
+  const LANG_LABEL = { en: 'English', es: 'Spanish' };
+
+  // ===========================================================================
+  //  SETUP
+  // ===========================================================================
+  function setMode(btn) {
+    document.querySelectorAll('#mode-toggle button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    safeSetStorage(STORAGE_KEYS.mode, btn.dataset.mode);
+  }
+
+  function setDirection(btn) {
+    const direction = (btn && btn.dataset && btn.dataset.dir) || 'en-es';
+    document.querySelectorAll('#direction-toggle button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (direction === 'es-en') { lang1 = 'es'; lang2 = 'en'; }
+    else { lang1 = 'en'; lang2 = 'es'; }
+    safeSetStorage(STORAGE_KEYS.direction, direction);
+    updateAllLabels();
+  }
+
+  function safeGetStorage(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function safeSetStorage(key, value) {
+    try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+  }
+
+  function safeRemoveStorage(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+
+  function clearSavedKey() {
+    safeRemoveStorage(STORAGE_KEYS.apiKey);
+    apiKey = '';
+    document.getElementById('api-key-input').value = '';
+    showToast('Saved API key cleared.');
+  }
+
+  function loadPersistedSettings() {
+    const savedKey = safeGetStorage(STORAGE_KEYS.apiKey);
+    if (savedKey) {
+      document.getElementById('api-key-input').value = savedKey;
+      apiKey = savedKey;
+    }
+
+    const savedDirection = safeGetStorage(STORAGE_KEYS.direction);
+    if (savedDirection === 'es-en' || savedDirection === 'en-es') {
+      const btn = document.querySelector('#direction-toggle button[data-dir="' + savedDirection + '"]');
+      if (btn) setDirection(btn);
+    } else {
+      setDirection(document.querySelector('#direction-toggle button[data-dir="en-es"]'));
+    }
+
+    const savedMode = safeGetStorage(STORAGE_KEYS.mode);
+    if (savedMode === 'subtitle' || savedMode === 'full') {
+      const btn = document.querySelector('#mode-toggle button[data-mode="' + savedMode + '"]');
+      if (btn) setMode(btn);
+    }
+
+    restoreTranscript();
+  }
+
+  function startApp() {
+    const key = document.getElementById('api-key-input').value.trim();
+    if (!key) { showToast('Please enter your Google API key.'); return; }
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      showToast('Speech recognition requires Chrome or Edge.'); return;
+    }
+    apiKey = key;
+    safeSetStorage(STORAGE_KEYS.apiKey, key);
+
+    const activeDir = document.querySelector('#direction-toggle button.active');
+    if (activeDir && activeDir.dataset.dir === 'es-en') { lang1 = 'es'; lang2 = 'en'; }
+    else { lang1 = 'en'; lang2 = 'es'; }
+
+    displayMode = document.querySelector('#mode-toggle button.active').dataset.mode;
+
+    updateAllLabels();
+    document.getElementById('setup-screen').style.display = 'none';
+
+    if (displayMode === 'subtitle') {
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('subtitle-app').style.display = 'flex';
+    } else {
+      document.getElementById('app').style.display = 'flex';
+      document.getElementById('subtitle-app').style.display = 'none';
+    }
+    initRecognition();
+    syncScroll(true);
+    requestAnimationFrame(fitSubtitleCurrentText);
+  }
+
+  function goToSetup() {
+    stopRecording();
+    document.getElementById('setup-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('subtitle-app').style.display = 'none';
+  }
+
+  function switchToSubtitle() {
+    displayMode = 'subtitle';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('subtitle-app').style.display = 'flex';
+    updateAllLabels();
+    syncMicState();
+    requestAnimationFrame(fitSubtitleCurrentText);
+  }
+
+  function switchToFull() {
+    displayMode = 'full';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('subtitle-app').style.display = 'none';
+    updateAllLabels();
+    syncMicState();
+    syncScroll(true);
+  }
+
+  function toggleDirection() {
+    const nextSource = lang1 === 'en' ? 'es' : 'en';
+    lang1 = nextSource;
+    lang2 = nextSource === 'en' ? 'es' : 'en';
+    safeSetStorage(STORAGE_KEYS.direction, lang1 + '-' + lang2);
+    syncSetupDirectionButtons();
+    updateAllLabels();
+
+    // Direction change ends the current utterance - don't mix languages in a block.
+    flushPending(true);
+    closeSegment();
+
+    if (recognition) {
+      const wasRecording = isRecording;
+      if (wasRecording) stopRecording();
+      initRecognition();
+      if (wasRecording) setTimeout(startRecording, 250);
+    }
+  }
+
+  function updateAllLabels() {
+    document.getElementById('lang1-badge').textContent = lang1.toUpperCase();
+    document.getElementById('lang2-badge').textContent = lang2.toUpperCase();
+    document.getElementById('panel-lang1-label').textContent = 'ENGLISH';
+    document.getElementById('panel-lang2-label').textContent = 'SPANISH';
+    document.getElementById('sub-lang1-badge').textContent = lang1.toUpperCase();
+    document.getElementById('sub-lang2-badge').textContent = lang2.toUpperCase();
+    syncSetupDirectionButtons();
+  }
+
+  function syncSetupDirectionButtons() {
+    const activeDir = lang1 + '-' + lang2;
+    document.querySelectorAll('#direction-toggle button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.dir === activeDir);
+    });
+  }
+
+  // ===========================================================================
+  //  SPEECH RECOGNITION
+  // ===========================================================================
+  function initRecognition() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.lang = RECOG_LOCALES[lang1] || 'en-US';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      consumedWords.clear();
+      liveResult = null;
+      setStatus('recording', 'Listening...');
+    };
+
+    recognition.onresult = handleSrResult;
+
+    recognition.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      if (e.error === 'network') { showToast('Speech network error - retrying.'); return; }
+      setStatus('idle', 'Ready');
+      showToast('Recognition error: ' + e.error);
+      isRecording = false;
+      updateMicBtns();
+    };
+
+    recognition.onend = () => {
+      if (!isRecording) {
+        setStatus('idle', 'Stopped');
+        flushPending(true);
+        closeSegment();
+        return;
+      }
+      // Chrome ends the stream roughly every minute; restart, keeping uncommitted text.
+      const now = Date.now();
+      restartTimes = restartTimes.filter(t => now - t < 2000);
+      restartTimes.push(now);
+      const delay = restartTimes.length > 4 ? 400 : 0;
+      setTimeout(() => {
+        if (!isRecording) return;
+        try { recognition.start(); } catch (err) {}
+      }, delay);
+    };
+  }
+
+  function tokenize(s) {
+    const t = (s || '').trim();
+    return t ? t.split(/\s+/) : [];
+  }
+
+  function joinText(a, b) {
+    if (!b) return a;
+    return a ? a.replace(/\s+$/, '') + ' ' + b : b;
+  }
+
+  function handleSrResult(e) {
+    let tail = '';
+
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i];
+      const raw = (res[0] && res[0].transcript) || '';
+      const words = tokenize(raw);
+      const already = consumedWords.get(i) || 0;
+      // Hold back the last few interim words - the recogniser rewrites them.
+      const avail = res.isFinal ? words.length : Math.max(0, words.length - CFG.TAIL_WORDS);
+
+      if (avail > already) {
+        pendingText = joinText(pendingText, words.slice(already, avail).join(' '));
+        consumedWords.set(i, avail);
+      }
+
+      if (res.isFinal) {
+        consumedWords.set(i, words.length);
+        if (liveResult && liveResult.index === i) liveResult = null;
+      } else {
+        liveResult = { index: i, words: words };
+        tail = joinText(tail, words.slice(Math.max(avail, already)).join(' '));
+      }
+    }
+
+    if (consumedWords.size > 400) pruneConsumed(e.resultIndex);
+
+    flushPending(false);
+
+    const live = joinText(pendingText, tail);
+    setLiveSource(live);
+    scheduleInterim(live);
+
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(() => { flushPending(true); }, CFG.PAUSE_FLUSH_MS);
+
+    clearTimeout(segmentTimer);
+    segmentTimer = setTimeout(() => {
+      flushPending(true);
+      closeSegment();
+      clearLive();
+    }, CFG.SEGMENT_GAP_MS);
+  }
+
+  function pruneConsumed(minIndex) {
+    for (const k of Array.from(consumedWords.keys())) {
+      if (k < minIndex - 5) consumedWords.delete(k);
+    }
+  }
+
+  // ===========================================================================
+  //  CLAUSE SPLITTING - this is what makes output arrive in visible pieces
+  // ===========================================================================
+
+  // Interim results from the recogniser carry no punctuation, so a conjunction
+  // is the next best clause boundary before falling back to a raw word count.
+  const CONJUNCTIONS = new Set([
+    'and', 'but', 'or', 'so', 'because', 'although', 'though', 'while', 'when',
+    'which', 'that', 'if', 'then', 'however', 'also', 'plus', 'before', 'after',
+    'y', 'e', 'pero', 'o', 'u', 'porque', 'aunque', 'mientras', 'cuando', 'que',
+    'si', 'entonces', 'sino', 'pues', 'ademas', 'además', 'antes', 'despues', 'después',
+  ]);
+
+  function conjunctionCut(words) {
+    const maxHead = Math.min(words.length - 1, CFG.HARD_MAX_WORDS);
+    for (let i = CFG.MIN_CLAUSE_WORDS; i <= maxHead; i++) {
+      const w = words[i].toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+      if (CONJUNCTIONS.has(w)) return i;
+    }
+    return -1;
+  }
+
+  function takeClause(text) {
+    const t = text.replace(/^\s+/, '');
+    if (!t) return null;
+
+    // 1. Sentence-final punctuation is always a clause boundary.
+    const sentence = t.match(/[.!?]+["')\]]*(?=\s|$)/);
+    if (sentence) {
+      const cut = sentence.index + sentence[0].length;
+      const head = t.slice(0, cut).trim();
+      if (head) return [head, t.slice(cut)];
+    }
+
+    const words = tokenize(t);
+
+    // 2. Long enough? Break at the last soft punctuation.
+    if (words.length >= CFG.SOFT_MAX_WORDS) {
+      const soft = /[,;:](?=\s|$)/g;
+      let last = -1;
+      let m;
+      while ((m = soft.exec(t)) !== null) {
+        const candidate = m.index + m[0].length;
+        if (tokenize(t.slice(0, candidate)).length >= CFG.MIN_CLAUSE_WORDS &&
+            tokenize(t.slice(candidate)).length >= 1) last = candidate;
+      }
+      if (last > 0) return [t.slice(0, last).trim(), t.slice(last)];
+
+      // 2b. No punctuation yet - break just before a conjunction.
+      const cut = conjunctionCut(words);
+      if (cut > 0) return [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
+    }
+
+    // 3. Runaway sentence - cut at a word boundary so something ships.
+    if (words.length >= CFG.HARD_MAX_WORDS) {
+      return [words.slice(0, CFG.HARD_MAX_WORDS).join(' '),
+              words.slice(CFG.HARD_MAX_WORDS).join(' ')];
+    }
+
+    return null;
+  }
+
+  // On a forced flush the speaker has stopped, so the words we were holding back
+  // are not going to be revised any more - pull them in before cutting clauses.
+  function absorbTail() {
+    if (!liveResult) return;
+    const already = consumedWords.get(liveResult.index) || 0;
+    if (liveResult.words.length > already) {
+      pendingText = joinText(pendingText, liveResult.words.slice(already).join(' '));
+      consumedWords.set(liveResult.index, liveResult.words.length);
+    }
+  }
+
+  function flushPending(force) {
+    if (force) absorbTail();
+    let guard = 0;
+    while (guard++ < 64) {
+      const cut = takeClause(pendingText);
+      if (!cut) break;
+      pendingText = cut[1];
+      emitClause(cut[0]);
+    }
+    if (force) {
+      const rest = pendingText.trim();
+      pendingText = '';
+      if (rest) emitClause(rest);
+    }
+  }
+
+  // ===========================================================================
+  //  SEGMENTS (paragraph blocks) and PIECES (clauses)
+  // ===========================================================================
+  function segWordCount(seg) {
+    let n = 0;
+    for (const p of seg.pieces) n += tokenize(p[lang1] || p.en || p.es || '').length;
+    return n;
+  }
+
+  function ensureSegment() {
+    if (currentSegment && segWordCount(currentSegment) < CFG.SEGMENT_MAX_WORDS) return currentSegment;
+    if (currentSegment) closeSegment();
+
+    const seg = {
+      id: entryCounter++,
+      time: nowTime(),
+      pieces: [],
+      srcSpans: [],
+      tgtSpans: [],
+      el: null,
+    };
+    segments.push(seg);
+    buildSegmentDom(seg, true);
+    trimSegments();
+    currentSegment = seg;
+    return seg;
+  }
+
+  function closeSegment() {
+    if (!currentSegment) return;
+    if (currentSegment.el) {
+      currentSegment.el.left.classList.remove('streaming');
+      currentSegment.el.right.classList.remove('streaming');
+    }
+    currentSegment = null;
+    scheduleSave();
+  }
+
+  function emitClause(text) {
+    const clean = text.trim();
+    if (!clean) return;
+
+    const seg = ensureSegment();
+    const piece = { en: null, es: null };
+    piece[lang1] = clean;
+    const idx = seg.pieces.length;
+    seg.pieces.push(piece);
+
+    addPieceDom(seg, idx);
+    renderSubtitle();
+    syncScroll();
+    scheduleSave();
+
+    enqueueTranslate(clean, (translated) => {
+      piece[lang2] = translated;
+      paintPiece(seg, idx);
+      renderSubtitle();
+      syncScroll();
+      scheduleSave();
+    }, () => {
+      const span = seg.tgtSpans[idx];
+      if (span) { span.classList.remove('pending'); span.classList.add('failed'); span.textContent = '[!]'; }
+    });
+  }
+
+  // ===========================================================================
+  //  TRANSLATION - cached, batched, abortable
+  // ===========================================================================
+  function cacheKey(text) { return lang2 + ' ' + text; }
+
+  function cacheSet(text, translated) {
+    if (tCache.size >= CFG.CACHE_MAX) {
+      const drop = Math.ceil(CFG.CACHE_MAX / 4);
+      let i = 0;
+      for (const k of tCache.keys()) { tCache.delete(k); if (++i >= drop) break; }
+    }
+    tCache.set(cacheKey(text), translated);
+  }
+
+  function enqueueTranslate(text, apply, fail) {
+    const hit = tCache.get(cacheKey(text));
+    if (hit != null) { apply(hit); return; }
+    batchQueue.push({ text, apply, fail, target: lang2, tries: 0 });
+    if (batchQueue.length >= CFG.BATCH_MAX) fireBatch();
+    else if (!batchTimer) batchTimer = setTimeout(fireBatch, CFG.BATCH_WAIT_MS);
+  }
+
+  async function fireBatch() {
+    clearTimeout(batchTimer);
+    batchTimer = null;
+    if (!batchQueue.length) return;
+
+    // One request per target language, in arrival order.
+    const target = batchQueue[0].target;
+    const jobs = [];
+    while (batchQueue.length && jobs.length < CFG.BATCH_MAX && batchQueue[0].target === target) {
+      jobs.push(batchQueue.shift());
+    }
+    if (batchQueue.length && !batchTimer) batchTimer = setTimeout(fireBatch, 0);
+
+    try {
+      const out = await translateBatch(jobs.map(j => j.text), target);
+      jobs.forEach((j, i) => {
+        const val = out[i] != null ? out[i] : '';
+        if (target === lang2) cacheSet(j.text, val);
+        j.apply(val);
+      });
+    } catch (err) {
+      const msg = err.message || String(err);
+      const retryable = !/API key|forbidden|403|400/i.test(msg);
+      const requeue = jobs.filter(j => retryable && j.tries < 1);
+      requeue.forEach(j => { j.tries++; batchQueue.push(j); });
+      jobs.filter(j => requeue.indexOf(j) === -1).forEach(j => j.fail(err));
+      if (requeue.length) {
+        if (!batchTimer) batchTimer = setTimeout(fireBatch, 700);
+      } else {
+        showToast('Translation failed: ' + msg);
+      }
+    }
+  }
+
+  async function translateBatch(texts, targetLang, signal) {
+    const url = 'https://translation.googleapis.com/language/translate/v2?key=' + encodeURIComponent(apiKey);
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: texts, target: targetLang, format: 'text' }),
+      signal: signal,
+    });
+    if (!resp.ok) {
+      let msg = 'HTTP ' + resp.status;
+      try { const j = await resp.json(); msg = (j.error && j.error.message) || msg; } catch (e) {}
+      throw new Error(msg);
+    }
+    const data = await resp.json();
+    const list = (data.data && data.data.translations) || [];
+    texts.forEach(t => { charsTranslated += t.length; });
+    updateUsage();
+    return list.map(t => decodeEntities(t.translatedText || ''));
+  }
+
+  // --- Live interim preview -------------------------------------------------
+  function scheduleInterim(text) {
+    const t = (text || '').trim();
+    clearTimeout(interimTimer);
+    if (!t) { setLiveTarget(''); lastInterimSent = ''; return; }
+    interimTimer = setTimeout(() => runInterim(t), CFG.INTERIM_MS);
+  }
+
+  async function runInterim(t) {
+    if (t === lastInterimSent) return;
+    const hit = tCache.get(cacheKey(t));
+    if (hit != null) { setLiveTarget(hit); lastInterimSent = t; return; }
+
+    if (interimAbort) interimAbort.abort();
+    interimAbort = new AbortController();
+    const mine = interimAbort;
+    lastInterimSent = t;
+    try {
+      const out = await translateBatch([t], lang2, mine.signal);
+      if (mine !== interimAbort) return;   // superseded by a newer interim
+      cacheSet(t, out[0] || '');
+      setLiveTarget(out[0] || '');
+    } catch (e) {
+      if (e.name !== 'AbortError') setLiveTarget('');
+    }
+  }
+
+  // ===========================================================================
+  //  FULL VIEW - DOM
+  // ===========================================================================
+  function buildSegmentDom(seg, animate) {
+    const left = makeEntry(seg, animate);
+    const right = makeEntry(seg, animate);
+    right.querySelector('.entry-text').classList.add('translation');
+
+    const srcC = document.getElementById('source-content');
+    const tgtC = document.getElementById('target-content');
+    const e1 = srcC.querySelector('.empty-state'); if (e1) e1.remove();
+    const e2 = tgtC.querySelector('.empty-state'); if (e2) e2.remove();
+    srcC.appendChild(left);
+    tgtC.appendChild(right);
+
+    seg.el = { left: left, right: right };
+  }
+
+  function makeEntry(seg, animate) {
+    const div = document.createElement('div');
+    div.className = 'entry streaming' + (animate ? ' entering' : '');
+    if (segments.length > 1) div.classList.add('chunk-break');
+    div.dataset.seg = String(seg.id);
+    div.innerHTML = '<div class="entry-text"></div><div class="entry-time">' + escHtml(seg.time) + '</div>';
+    return div;
+  }
+
+  function addPieceDom(seg, idx) {
+    if (!seg.el) return;
+
+    const s = document.createElement('span');
+    s.className = 'piece fresh';
+    s.textContent = seg.pieces[idx][lang1] || seg.pieces[idx].en || seg.pieces[idx].es || '';
+    const leftText = seg.el.left.querySelector('.entry-text');
+    leftText.appendChild(s);
+    leftText.appendChild(document.createTextNode(' '));
+    seg.srcSpans[idx] = s;
+
+    const t = document.createElement('span');
+    t.className = 'piece pending';
+    const rightText = seg.el.right.querySelector('.entry-text');
+    rightText.appendChild(t);
+    rightText.appendChild(document.createTextNode(' '));
+    seg.tgtSpans[idx] = t;
+
+    setTimeout(() => s.classList.remove('fresh'), 900);
+  }
+
+  function paintPiece(seg, idx) {
+    const piece = seg.pieces[idx];
+    const src = seg.srcSpans[idx];
+    const tgt = seg.tgtSpans[idx];
+    if (src) {
+      const own = piece[lang1] != null ? piece[lang1] : (piece.en != null ? piece.en : piece.es);
+      if (own != null) src.textContent = own;
+    }
+    if (tgt) {
+      const val = piece[lang2] != null ? piece[lang2] : (piece.es != null ? piece.es : piece.en);
+      if (val != null) {
+        tgt.classList.remove('pending');
+        tgt.classList.add('settled');
+        tgt.textContent = val;
+      }
+    }
+  }
+
+  function trimSegments() {
+    while (segments.length > CFG.MAX_SEGMENTS) {
+      const old = segments.shift();
+      if (old.el) { old.el.left.remove(); old.el.right.remove(); }
+    }
+    const first = document.querySelector('#source-content .entry');
+    if (first) first.classList.remove('chunk-break');
+    const firstT = document.querySelector('#target-content .entry');
+    if (firstT) firstT.classList.remove('chunk-break');
+  }
+
+  function nearBottom(el) {
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+  }
+
+  function syncScroll(force) {
+    if (!force && !stickToBottom) return;
+    requestAnimationFrame(() => {
+      const s = document.getElementById('source-content');
+      const t = document.getElementById('target-content');
+      s.scrollTop = s.scrollHeight;
+      t.scrollTop = t.scrollHeight;
+    });
+  }
+
+  // ===========================================================================
+  //  LIVE DISPLAY HELPERS
+  // ===========================================================================
+  function setLiveSource(text) {
+    for (const id of ['live-source', 'sub-live-source']) {
+      const el = document.getElementById(id);
+      el.textContent = text || '';
+      el.classList.toggle('has-content', !!text);
+    }
+  }
+
+  function setLiveTarget(text) {
+    for (const id of ['live-target', 'sub-live-target']) {
+      const el = document.getElementById(id);
+      el.textContent = text || '';
+      el.classList.toggle('has-content', !!text);
+    }
+  }
+
+  function clearLive() {
+    setLiveSource('');
+    setLiveTarget('');
+    lastInterimSent = '';
+  }
+
+  // ===========================================================================
+  //  SUBTITLE VIEW
+  // ===========================================================================
+  function segText(seg, code) {
+    if (!seg) return '';
+    const out = [];
+    for (const p of seg.pieces) if (p[code]) out.push(p[code]);
+    return out.join(' ').trim();
+  }
+
+  function renderSubtitle() {
+    const cur = segments[segments.length - 1] || null;
+    const prev = segments[segments.length - 2] || null;
+
+    paintSubtitleSlot('current', cur);
+    paintSubtitleSlot('prev', prev);
+    document.getElementById('sub-divider').style.display = prev ? 'block' : 'none';
+    requestAnimationFrame(fitSubtitleCurrentText);
+  }
+
+  function paintSubtitleSlot(slot, seg) {
+    const box = document.getElementById('sub-' + slot);
+    if (!seg) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    document.getElementById('sub-' + slot + '-text1').textContent = segText(seg, 'en');
+    document.getElementById('sub-' + slot + '-text2').textContent = segText(seg, 'es');
+    document.getElementById('sub-' + slot + '-tag1').textContent = LANG_LABEL.en;
+    document.getElementById('sub-' + slot + '-tag2').textContent = LANG_LABEL.es;
+  }
+
+  function fitSubtitleCurrentText() {
+    const subApp = document.getElementById('subtitle-app');
+    if (!subApp || subApp.style.display === 'none') return;
+
+    const cur = document.getElementById('sub-current');
+    if (!cur || cur.style.display === 'none') return;
+
+    const row = cur.querySelector('.sub-row');
+    const text1 = document.getElementById('sub-current-text1');
+    const text2 = document.getElementById('sub-current-text2');
+    if (!row || !text1 || !text2) return;
+
+    const body = document.querySelector('.subtitle-body');
+    const prev = document.getElementById('sub-prev');
+    const divider = document.getElementById('sub-divider');
+
+    // The live bar is absolutely positioned, so the body has to reserve room for
+    // it in padding. Its height varies with its text (and with the stacked mobile
+    // layout), so derive the padding instead of hard-coding it - the body is
+    // justify-content:flex-end on narrow screens, which pins rows to the content
+    // box edge no matter what height we give them.
+    const liveBar = document.querySelector('.subtitle-live');
+    if (liveBar) body.style.paddingBottom = (liveBar.offsetHeight + 12) + 'px';
+
+    const cs = getComputedStyle(body);
+    const bodyGap = parseFloat(cs.gap) || 0;
+    const contentHeight = body.clientHeight -
+      (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+
+    const available = () => {
+      const prevHeight = prev && prev.style.display !== 'none' ? prev.offsetHeight + bodyGap : 0;
+      const dividerHeight = divider && divider.style.display !== 'none' ? divider.offsetHeight + bodyGap : 0;
+      return Math.max(60, contentHeight - prevHeight - dividerHeight - 4);
+    };
+
+    const maxPx = Math.min(86, Math.max(42, window.innerWidth * 0.062));
+    const minPx = 26;
+    let sizePx = maxPx;
+
+    cur.style.maxHeight = '';
+    cur.style.overflowY = '';
+    text1.style.fontSize = sizePx + 'px';
+    text2.style.fontSize = sizePx + 'px';
+
+    for (let i = 0; i < 40; i++) {
+      if (row.scrollHeight <= available() || sizePx <= minPx) break;
+      sizePx -= 2;
+      text1.style.fontSize = sizePx + 'px';
+      text2.style.fontSize = sizePx + 'px';
+    }
+
+    // Still too tall even at the minimum readable size (a long line on a small
+    // screen): scroll it and pin the newest words into view rather than clipping.
+    const room = available();
+    if (row.scrollHeight > room) {
+      cur.style.maxHeight = room + 'px';
+      cur.style.overflowY = 'auto';
+      cur.scrollTop = cur.scrollHeight;
+    }
+  }
+
+  // ===========================================================================
+  //  PERSISTENCE
+  // ===========================================================================
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveTranscript, CFG.SAVE_DEBOUNCE_MS);
+  }
+
+  function serializeSegments(list) {
+    return list.map(s => ({ i: s.id, t: s.time, p: s.pieces.map(p => [p.en, p.es]) }));
+  }
+
+  function saveTranscript() {
+    clearTimeout(saveTimer);
+    if (!segments.length) { safeRemoveStorage(STORAGE_KEYS.transcript); return; }
+
+    let list = segments;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const payload = JSON.stringify({
+        v: 2,
+        updated: Date.now(),
+        dir: lang1 + '-' + lang2,
+        chars: charsTranslated,
+        segments: serializeSegments(list),
+      });
+      if (safeSetStorage(STORAGE_KEYS.transcript, payload)) return;
+      list = list.slice(Math.ceil(list.length / 2));   // over quota - shed the oldest half
+      if (!list.length) break;
+    }
+    safeRemoveStorage(STORAGE_KEYS.transcript);
+  }
+
+  function restoreTranscript() {
+    const raw = safeGetStorage(STORAGE_KEYS.transcript);
+    if (!raw) { updateUsage(); return; }
+
+    let data;
+    try { data = JSON.parse(raw); } catch (e) { safeRemoveStorage(STORAGE_KEYS.transcript); updateUsage(); return; }
+    const saved = (data && data.segments) || [];
+    if (!saved.length) { updateUsage(); return; }
+
+    segments = [];
+    currentSegment = null;
+    entryCounter = 0;
+    charsTranslated = data.chars || 0;
+
+    for (const s of saved) {
+      const seg = {
+        id: entryCounter++,
+        time: s.t || '',
+        pieces: (s.p || []).map(pair => ({
+          en: pair[0] != null ? pair[0] : null,
+          es: pair[1] != null ? pair[1] : null,
+        })),
+        srcSpans: [],
+        tgtSpans: [],
+        el: null,
+      };
+      segments.push(seg);
+      buildSegmentDom(seg, false);
+      seg.el.left.classList.remove('streaming');
+      seg.el.right.classList.remove('streaming');
+      for (let i = 0; i < seg.pieces.length; i++) {
+        addPieceDom(seg, i);
+        seg.srcSpans[i].classList.remove('fresh');
+        paintPiece(seg, i);
+        if (seg.pieces[i].es == null || seg.pieces[i].en == null) {
+          seg.tgtSpans[i].classList.remove('pending');
+        }
+      }
+    }
+
+    renderSubtitle();
+    updateUsage();
+    syncScroll(true);
+    const n = segments.reduce((a, s) => a + s.pieces.length, 0);
+    setTimeout(() => showToast('Restored previous session - ' + n + ' line' + (n === 1 ? '' : 's') + '.'), 400);
+  }
+
+  function newSession() {
+    if (segments.length && !confirm('Clear the saved transcript and start a new session?')) return;
+    batchQueue = [];
+    clearTimeout(batchTimer); batchTimer = null;
+    clearTimeout(saveTimer);
+    if (interimAbort) { interimAbort.abort(); interimAbort = null; }
+    segments = [];
+    currentSegment = null;
+    entryCounter = 0;
+    pendingText = '';
+    charsTranslated = 0;
+    consumedWords.clear();
+    liveResult = null;
+    tCache.clear();
+    safeRemoveStorage(STORAGE_KEYS.transcript);
+
+    document.getElementById('source-content').innerHTML =
+      '<div class="empty-state"><div class="empty-icon">&#127908;</div>' +
+      '<p>Press Start and begin speaking.</p></div>';
+    document.getElementById('target-content').innerHTML =
+      '<div class="empty-state"><div class="empty-icon">&#128172;</div>' +
+      '<p>Translations appear here in real time.</p></div>';
+    clearLive();
+    renderSubtitle();
+    updateUsage();
+    showToast('New session started.');
+  }
+
+  function exportTranscript() {
+    if (!segments.length) { showToast('Nothing to export yet.'); return; }
+    const lines = ['Live Translator transcript', new Date().toLocaleString(), ''];
+    for (const seg of segments) {
+      lines.push('[' + seg.time + ']');
+      lines.push('EN  ' + (segText(seg, 'en') || '-'));
+      lines.push('ES  ' + (segText(seg, 'es') || '-'));
+      lines.push('');
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = 'transcript-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 4000);
+  }
+
+  function updateUsage() {
+    const label = charsTranslated >= 1000
+      ? (charsTranslated / 1000).toFixed(1) + 'k ch'
+      : charsTranslated + ' ch';
+    for (const id of ['usage-badge', 'sub-usage-badge']) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      el.textContent = label;
+      el.title = charsTranslated.toLocaleString() +
+        ' characters sent to the Translation API since this transcript began';
+    }
+  }
+
+  // ===========================================================================
+  //  CONTROLS
+  // ===========================================================================
+  function toggleRecording() {
+    if (isRecording) stopRecording();
+    else startRecording();
+  }
+
+  function startRecording() {
+    if (!recognition) initRecognition();
+    isRecording = true;
+    restartTimes = [];
+    consumedWords.clear();
+    liveResult = null;
+    updateMicBtns();
+    try { recognition.start(); } catch (e) {}
+  }
+
+  function stopRecording() {
+    isRecording = false;
+    updateMicBtns();
+    setStatus('idle', 'Stopped');
+    clearTimeout(flushTimer);
+    clearTimeout(segmentTimer);
+    clearTimeout(interimTimer);
+    try { if (recognition) recognition.stop(); } catch (e) {}
+    clearLive();
+    flushPending(true);
+    closeSegment();
+    saveTranscript();
+  }
+
+  function updateMicBtns() {
+    ['mic-btn', 'sub-mic-btn'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (isRecording) { btn.textContent = '■ Stop'; btn.classList.add('active'); }
+      else { btn.textContent = '● Start'; btn.classList.remove('active'); }
+    });
+  }
+
+  function syncMicState() {
+    updateMicBtns();
+    if (isRecording) setStatus('recording', 'Listening...');
+    else setStatus('idle', 'Ready');
+  }
+
+  function setStatus(state, label) {
+    ['status-dot', 'sub-status-dot'].forEach(id => {
+      document.getElementById(id).className = 'status-dot' + (state !== 'idle' ? ' ' + state : '');
+    });
+    ['status-label', 'sub-status-label'].forEach(id => {
+      document.getElementById(id).textContent = label;
+    });
+  }
+
+  // ===========================================================================
+  //  TOAST AND HELPERS
+  // ===========================================================================
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  function nowTime() {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Translate v2 returns HTML entities (&#39;, &quot;) even with format:'text'.
+  const _decoder = document.createElement('textarea');
+  function decodeEntities(s) {
+    if (!s || s.indexOf('&') === -1) return s;
+    _decoder.innerHTML = s;
+    return _decoder.value;
+  }
+
+  window.addEventListener('resize', () => requestAnimationFrame(fitSubtitleCurrentText));
+
+  window.addEventListener('beforeunload', () => {
+    flushPending(true);
+    saveTranscript();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveTranscript();
+  });
+
+  ['source-content', 'target-content'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('scroll', () => { stickToBottom = nearBottom(el); });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('setup-screen').style.display !== 'none') return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === 'Space') { e.preventDefault(); toggleRecording(); }
+  });
+
+  loadPersistedSettings();
+</script>
+</body>
+</html>
