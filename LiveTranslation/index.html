@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Live Translator</title>
+<title>Live Translator — Presentation</title>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -1152,8 +1152,109 @@
     color: var(--text-secondary);
   }
 
-  #band-app:hover .band-bar,
-  .band-bar:focus-within { opacity: 1; }
+  .band-strip:hover .band-bar,
+  .band-bar:focus-within,
+  .band-strip.pres-open .band-bar { opacity: 1; }
+
+  /* The band's own area. Without a presentation it fills the window and keeps
+     its text on the bottom edge; with one it is a fixed strip under the slides. */
+  .band-strip {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .band-strip .band-bar { bottom: 0.4rem; }
+
+  /* --- Presentation above the band --------------------------------------- */
+  .pres-wrap, .pres-split { display: none; }
+  #band-app.with-pres { justify-content: flex-start; }
+  #band-app.with-pres .pres-wrap {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    background: #000;
+  }
+  #band-app.with-pres .band-strip {
+    flex: 0 0 var(--band-h, 24vh);
+    border-top: 1px solid var(--border);
+  }
+  #band-app.with-pres .band-cols { height: 100%; }
+  #pres-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+  /* Drag to trade space between the slides and the captions. */
+  #band-app.with-pres .pres-split {
+    display: block;
+    flex: 0 0 7px;
+    margin: -3px 0;
+    position: relative;
+    z-index: 2;
+    cursor: row-resize;
+    background: transparent;
+  }
+  .pres-split::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 2px;
+    width: 46px; height: 3px;
+    margin-left: -23px;
+    border-radius: 2px;
+    background: var(--border);
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+  .pres-split:hover::after, body.pres-dragging .pres-split::after { opacity: 1; }
+  /* While dragging, the slides would swallow the pointer. */
+  body.pres-dragging #pres-frame { pointer-events: none; }
+  body.pres-dragging { cursor: row-resize; user-select: none; }
+
+  .pres-pop {
+    display: none;
+    position: absolute;
+    right: 0.6rem;
+    bottom: calc(100% + 0.5rem);
+    width: min(560px, calc(100vw - 1.2rem));
+    padding: 0.8rem;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+    z-index: 5;
+    font-family: var(--font-body, inherit);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  .band-strip.pres-open .pres-pop { display: block; }
+  #band-app:not(.with-pres) .pres-pop { bottom: 3.4rem; }
+  .pres-pop input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+  }
+  .pres-pop-row { display: flex; gap: 0.4rem; margin-top: 0.5rem; justify-content: flex-end; }
+  .pres-pop .field-note { margin-top: 0.5rem; line-height: 1.4; }
+  .pres-hint {
+    position: absolute;
+    left: 50%; top: 0.8rem;
+    transform: translateX(-50%);
+    padding: 0.35rem 0.8rem;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 0.75rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .pres-hint.show { opacity: 1; }
 
   .band-dir { letter-spacing: 0.1em; color: var(--text-primary); }
   .band-grp { display: inline-flex; align-items: center; gap: 0.2rem; }
@@ -1277,6 +1378,13 @@
         <div class="field-note">Uses the Gemini key above. Press its <strong>Test</strong> button to check the key and
           fill this in automatically with the first model the key can reach.</div>
       </div>
+    </div>
+    <div>
+      <div class="field-label">Presentation <span class="field-hint">— optional</span></div>
+      <input type="text" id="pres-url-input" placeholder="Paste a Google Slides link" autocomplete="off"
+             oninput="onPresInput()" />
+      <div class="field-note">Shown above the Caption Band in this same window. Press ⛶ in the band for full screen.
+        The deck must be viewable by anyone with the link, or published to the web.</div>
     </div>
     <button class="start-btn" onclick="startApp()">Start Session →</button>
   </div>
@@ -1424,6 +1532,12 @@
 
 <!-- ─── Caption Band View ─────────────────────────────────── -->
 <div id="band-app">
+  <div class="pres-wrap" id="pres-wrap">
+    <iframe id="pres-frame" title="Presentation" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="pres-hint" id="pres-hint">Click the slides to use the arrow keys or a clicker</div>
+  </div>
+  <div class="pres-split" id="pres-split" title="Drag to resize the captions"></div>
+  <div class="band-strip" id="band-strip">
   <div class="band-cols">
     <div class="band-col" id="band-col-en">
       <div id="band-en"><span class="band-tail" id="band-live-en"></span></div>
@@ -1456,7 +1570,21 @@
     <span class="band-sep"></span>
     <button class="band-btn" onclick="openSessions()" title="Sessions">▤</button>
     <div class="view-switch" title="Change view without stopping"><button data-view="full" onclick="showView('full')">Full</button><button data-view="subtitle" onclick="showView('subtitle')">Subs</button><button data-view="band" onclick="showView('band')">Band</button></div>
+    <span class="band-sep"></span>
+    <button class="band-btn" id="pres-btn" onclick="togglePresPop()" title="Load or hide a presentation">▭ Slides</button>
+    <button class="band-btn" id="fs-btn" onclick="toggleFullscreen()" title="Full screen">⛶</button>
     <button class="band-btn" onclick="goToSetup()" title="Settings">⚙</button>
+  </div>
+  <div class="pres-pop" id="pres-pop">
+    <input type="text" id="pres-pop-input" placeholder="Paste a Google Slides link"
+           onkeydown="if(event.key==='Enter'){event.preventDefault();loadPresFromPop();}" autocomplete="off" />
+    <div class="pres-pop-row">
+      <button class="band-btn" onclick="setPresentation('')">Remove</button>
+      <button class="band-btn" onclick="togglePresPop(false)">Cancel</button>
+      <button class="band-btn" onclick="loadPresFromPop()">Load</button>
+    </div>
+    <div class="field-note" id="pres-pop-note">Edit, preview, present and publish links all work.</div>
+  </div>
   </div>
 </div>
 
@@ -1575,6 +1703,8 @@
     fontEn: 'liveTranslator.fontEn',
     fontEs: 'liveTranslator.fontEs',
     bandOffset: 'liveTranslator.bandOffset',
+    presUrl: 'liveTranslator.presUrl',
+    bandHeight: 'liveTranslator.bandHeight',
     index: 'liveTranslator.sessions',
     session: 'liveTranslator.session.',
     legacy: 'liveTranslator.transcript',
@@ -1754,6 +1884,12 @@
     bandOffset = Math.max(0, Math.min(400, parseInt(safeGetStorage(STORAGE_KEYS.bandOffset), 10) || 0));
     applyBandOffset();
 
+    presUrl = safeGetStorage(STORAGE_KEYS.presUrl) || '';
+    document.getElementById('pres-url-input').value = presUrl;
+    const h = parseFloat(safeGetStorage(STORAGE_KEYS.bandHeight));
+    if (h >= 8 && h <= 80) bandHeight = h;
+    applyBandHeight();
+
     loadSessionIndex();
     openMostRecentSession();
   }
@@ -1778,6 +1914,10 @@
     else { lang1 = 'en'; lang2 = 'es'; }
 
     displayMode = document.querySelector('#mode-toggle button.active').dataset.mode;
+
+    const rawPres = document.getElementById('pres-url-input').value.trim();
+    if (rawPres && !toEmbedUrl(rawPres)) { showToast('That presentation link was not recognised.'); return; }
+    setPresentation(rawPres, true);
 
     updateAllLabels();
     document.getElementById('setup-screen').style.display = 'none';
@@ -1817,7 +1957,7 @@
     updateAllLabels();
     syncMicState();
     applyFontSizes();
-    if (mode === 'band') { applyBandOffset(); renderBand(); }
+    if (mode === 'band') { applyBandOffset(); applyPresentation(); renderBand(); }
     if (mode === 'subtitle') requestAnimationFrame(fitSubtitleCurrentText);
     if (mode === 'full') syncScroll(true);
   }
@@ -1839,11 +1979,17 @@
     closeSegment();
     renderLiveViews();
 
+    // Keep the SAME recogniser and only change its language. A new recogniser
+    // object makes Chrome ask for the microphone again on pages opened from
+    // disk; restarting this one reuses the permission already given.
     if (recognition) {
-      const wasRecording = isRecording;
-      if (wasRecording) stopRecording();
-      initRecognition();
-      if (wasRecording) setTimeout(startRecording, 250);
+      recognition.lang = RECOG_LOCALES[lang1] || 'en-US';
+      if (isRecording) {
+        // abort() drops audio not yet recognised - it was in the old language.
+        // onend then sees we are still recording and restarts in the new one.
+        setStatus('starting', 'Switching language...');
+        try { recognition.abort(); } catch (e) {}
+      }
     }
   }
 
@@ -2242,6 +2388,8 @@
       // ended. onstart resets the counters, so take them now or TAIL_WORDS words
       // are dropped at every restart - and Chrome restarts about once a minute.
       absorbTail();
+      // The next stream numbers its results from zero; don't wait for onstart.
+      resetSrState();
       logSr({ ev: 'restart' });
       srLive = false;
       setStatus('starting', 'Reconnecting...');
@@ -3475,8 +3623,172 @@
     el.addEventListener('scroll', () => { stickToBottom = nearBottom(el); });
   });
 
+  // ─── Presentation above the band ─────────────────────────────────────────
+  // The deck runs in a frame from Google; this page can't see inside it or
+  // drive it. It can only choose the URL, size the frame and hand it focus so
+  // arrow keys and presentation clickers reach the slides.
+  let presUrl = '';
+  let bandHeight = 24;             // caption strip height, % of the window
+  let presLoaded = '';             // URL currently in the frame
+
+  // Accepts any Google Slides link and returns one that may be framed. Google
+  // refuses to show /edit and /present pages inside another page.
+  function toEmbedUrl(raw) {
+    let u;
+    try { u = new URL(String(raw || '').trim()); } catch (e) { return ''; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    const slide = u.searchParams.get('slide') ||
+                  (u.hash.match(/slide=([^&]+)/) || [])[1] || '';
+    const tail = (slide ? '&slide=' + encodeURIComponent(decodeURIComponent(slide)) : '');
+    if (/(^|\.)docs\.google\.com$/.test(u.hostname)) {
+      const pub = u.pathname.match(/\/presentation\/(?:u\/\d+\/)?d\/e\/([\w-]+)/);
+      if (pub) return 'https://docs.google.com/presentation/d/e/' + pub[1] +
+                      '/embed?start=false&loop=false&delayms=600000' + tail;
+      const id = u.pathname.match(/\/presentation\/(?:u\/\d+\/)?d\/([\w-]+)/);
+      if (id) return 'https://docs.google.com/presentation/d/' + id[1] + '/preview?rm=minimal' + tail;
+      return '';
+    }
+    return u.href;                 // anything else (Canva, PowerPoint Online, a PDF) as given
+  }
+
+  function onPresInput() {
+    // A deck only appears in the Caption Band, so pick that view for them.
+    if (document.getElementById('pres-url-input').value.trim()) {
+      const btn = document.querySelector('#mode-toggle button[data-mode="band"]');
+      if (btn && !btn.classList.contains('active')) setMode(btn);
+    }
+  }
+
+  function setPresentation(raw, quiet) {
+    raw = String(raw || '').trim();
+    if (raw && !toEmbedUrl(raw)) {
+      if (!quiet) showToast('That presentation link was not recognised.');
+      return false;
+    }
+    presUrl = raw;
+    safeSetStorage(STORAGE_KEYS.presUrl, presUrl);
+    document.getElementById('pres-url-input').value = presUrl;
+    togglePresPop(false);
+    applyPresentation();
+    renderBand();
+    return true;
+  }
+
+  function applyPresentation() {
+    const app = document.getElementById('band-app');
+    const frame = document.getElementById('pres-frame');
+    const embed = presUrl ? toEmbedUrl(presUrl) : '';
+    app.classList.toggle('with-pres', !!embed);
+    const btn = document.getElementById('pres-btn');
+    if (btn) btn.classList.toggle('active', !!embed);
+    if (embed !== presLoaded) {
+      presLoaded = embed;
+      frame.src = embed || 'about:blank';
+      if (embed) {
+        frame.onload = () => { if (displayMode === 'band') focusPres(); };
+        flashPresHint();
+      }
+    }
+  }
+
+  // Keyboard input has to be inside the frame for the slides to react to it.
+  function focusPres() {
+    if (!presLoaded || displayMode !== 'band') return;
+    if (document.getElementById('setup-screen').style.display !== 'none') return;
+    if (document.getElementById('sessions-overlay').style.display === 'flex') return;
+    if (document.getElementById('band-strip').classList.contains('pres-open')) return;
+    const frame = document.getElementById('pres-frame');
+    try { frame.focus(); frame.contentWindow && frame.contentWindow.focus(); } catch (e) {}
+  }
+
+  let presHintTimer = null;
+  function flashPresHint() {
+    const hint = document.getElementById('pres-hint');
+    if (!hint) return;
+    hint.classList.add('show');
+    clearTimeout(presHintTimer);
+    presHintTimer = setTimeout(() => hint.classList.remove('show'), 3500);
+  }
+
+  function togglePresPop(open) {
+    const strip = document.getElementById('band-strip');
+    const want = open === undefined ? !strip.classList.contains('pres-open') : !!open;
+    strip.classList.toggle('pres-open', want);
+    if (want) {
+      const input = document.getElementById('pres-pop-input');
+      input.value = presUrl;
+      setTimeout(() => { input.focus(); input.select(); }, 0);
+    } else if (open === false) {
+      focusPres();
+    }
+  }
+
+  function loadPresFromPop() {
+    setPresentation(document.getElementById('pres-pop-input').value);
+  }
+
+  function applyBandHeight() {
+    document.getElementById('band-app').style.setProperty('--band-h', bandHeight + 'vh');
+  }
+
+  (function wireSplitter() {
+    const bar = document.getElementById('pres-split');
+    if (!bar || !bar.addEventListener) return;
+    bar.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (bar.setPointerCapture) bar.setPointerCapture(e.pointerId);
+      document.body.classList.add('pres-dragging');
+      const move = (ev) => {
+        const h = (window.innerHeight - ev.clientY) / window.innerHeight * 100;
+        bandHeight = Math.max(8, Math.min(80, Math.round(h * 2) / 2));
+        applyBandHeight();
+      };
+      const up = () => {
+        document.body.classList.remove('pres-dragging');
+        bar.removeEventListener('pointermove', move);
+        bar.removeEventListener('pointerup', up);
+        bar.removeEventListener('pointercancel', up);
+        safeSetStorage(STORAGE_KEYS.bandHeight, String(bandHeight));
+        renderBand();
+        focusPres();
+      };
+      bar.addEventListener('pointermove', move);
+      bar.addEventListener('pointerup', up);
+      bar.addEventListener('pointercancel', up);
+    });
+  })();
+
+  // After using a band control, give the keyboard straight back to the slides.
+  (function wireBandFocus() {
+    const bar = document.querySelector('#band-app .band-bar');
+    if (!bar || !bar.addEventListener) return;
+    bar.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t || (t.id === 'pres-btn')) return;
+      setTimeout(focusPres, 0);
+    });
+  })();
+
+  function toggleFullscreen() {
+    const d = document;
+    if (d.fullscreenElement) { d.exitFullscreen && d.exitFullscreen(); return; }
+    const el = d.documentElement;
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => showToast('Full screen was blocked by the browser.'));
+  }
+
+  if (document.addEventListener) document.addEventListener('fullscreenchange', () => {
+    const btn = document.getElementById('fs-btn');
+    if (btn) btn.classList.toggle('active', !!document.fullscreenElement);
+    renderBand();
+    setTimeout(focusPres, 50);
+  });
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeSessions(); return; }
+    if (e.key === 'Escape') {
+      const strip = document.getElementById('band-strip');
+      if (strip && strip.classList.contains('pres-open')) { togglePresPop(false); return; }
+      closeSessions(); return;
+    }
     if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
       e.preventDefault(); downloadSpeechLog(); return;
     }
@@ -3484,6 +3796,10 @@
     if (document.getElementById('sessions-overlay').style.display === 'flex') return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const presShowing = displayMode === 'band' && !!presLoaded;
+    if (presShowing && /^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|PageUp|PageDown|Home|End|Space)$/.test(e.code || e.key)) {
+      focusPres(); flashPresHint(); return;
+    }
     if (e.code === 'Space') { e.preventDefault(); toggleRecording(); }
   });
 
