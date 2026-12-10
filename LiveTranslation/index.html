@@ -1170,7 +1170,16 @@
 
   /* --- Presentation above the band --------------------------------------- */
   .pres-wrap, .pres-split { display: none; }
-  #band-app.with-pres { justify-content: flex-start; }
+  /* Captions across the top, slides underneath. */
+  #band-app.with-pres { justify-content: flex-start; padding-bottom: 0; }
+  #band-app.with-pres .band-strip { order: 1; }
+  #band-app.with-pres .pres-split { order: 2; }
+  #band-app.with-pres .pres-wrap  { order: 3; }
+  /* Controls at the strip's top edge, clear of the newest line at its bottom;
+     the link box drops down over the slides. */
+  #band-app.with-pres .band-strip .band-bar { bottom: auto; top: 0.4rem; }
+  #band-app.with-pres .pres-pop { bottom: auto; top: calc(100% + 0.5rem); }
+  #band-app.with-pres .band-offset-grp { display: none; }
   #band-app.with-pres .pres-wrap {
     display: block;
     flex: 1 1 auto;
@@ -1180,7 +1189,7 @@
   }
   #band-app.with-pres .band-strip {
     flex: 0 0 var(--band-h, 24vh);
-    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
   }
   #band-app.with-pres .band-cols { height: 100%; }
   #pres-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
@@ -1298,6 +1307,12 @@
 
   .check-row input { margin-top: 0.15rem; accent-color: var(--accent); }
 
+  #fixes-input {
+    width: 100%; box-sizing: border-box; resize: vertical; min-height: 4.2rem;
+    padding: 0.6rem 0.7rem; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-primary);
+    font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45;
+  }
   #polish-extra { margin-top: 0.7rem; flex-direction: column; gap: 0.5rem; }
 
   .field-note {
@@ -1378,6 +1393,12 @@
         <div class="field-note">Uses the Gemini key above. Press its <strong>Test</strong> button to check the key and
           fill this in automatically with the first model the key can reach.</div>
       </div>
+    </div>
+    <div>
+      <div class="field-label">Name Fixes <span class="field-hint">— optional</span></div>
+      <textarea id="fixes-input" rows="3" spellcheck="false" autocomplete="off"
+        placeholder="One per line: what the microphone hears = what it should say&#10;Neato, needle = Nido&#10;Mr SEC, Mrs Zach = Mr Zack"></textarea>
+      <div class="field-note">Names the recogniser keeps getting wrong. Fixed before translation, on both sides.</div>
     </div>
     <div>
       <div class="field-label">Presentation <span class="field-hint">— optional</span></div>
@@ -1562,7 +1583,7 @@
       <span class="band-num" id="band-size-es">22</span>
       <button class="band-btn" onclick="nudgeFont('es', 1)" title="Larger Spanish">+</button>
     </span>
-    <span class="band-grp" title="Lift the band clear of the Dock">↕
+    <span class="band-grp band-offset-grp" title="Lift the band clear of the Dock">↕
       <button class="band-btn" onclick="nudgeBandOffset(-1)">−</button>
       <span class="band-num" id="band-offset-label">0</span>
       <button class="band-btn" onclick="nudgeBandOffset(1)">+</button>
@@ -1705,6 +1726,7 @@
     bandOffset: 'liveTranslator.bandOffset',
     presUrl: 'liveTranslator.presUrl',
     bandHeight: 'liveTranslator.bandHeight',
+    fixes: 'liveTranslator.fixes',
     index: 'liveTranslator.sessions',
     session: 'liveTranslator.session.',
     legacy: 'liveTranslator.transcript',
@@ -1884,6 +1906,8 @@
     bandOffset = Math.max(0, Math.min(400, parseInt(safeGetStorage(STORAGE_KEYS.bandOffset), 10) || 0));
     applyBandOffset();
 
+    document.getElementById('fixes-input').value = safeGetStorage(STORAGE_KEYS.fixes) || '';
+    setFixes(document.getElementById('fixes-input').value);
     presUrl = safeGetStorage(STORAGE_KEYS.presUrl) || '';
     document.getElementById('pres-url-input').value = presUrl;
     const h = parseFloat(safeGetStorage(STORAGE_KEYS.bandHeight));
@@ -1914,6 +1938,10 @@
     else { lang1 = 'en'; lang2 = 'es'; }
 
     displayMode = document.querySelector('#mode-toggle button.active').dataset.mode;
+
+    const fixesText = document.getElementById('fixes-input').value;
+    safeSetStorage(STORAGE_KEYS.fixes, fixesText);
+    setFixes(fixesText);
 
     const rawPres = document.getElementById('pres-url-input').value.trim();
     if (rawPres && !toEmbedUrl(rawPres)) { showToast('That presentation link was not recognised.'); return; }
@@ -2429,7 +2457,9 @@
   // so it gets no punctuation.
   const DANGLING = new Set(('a an the and or but nor of to with from for than my our your their his her its ' +
     "i i'm we're you're they're that " +
+    'if because cuz when while although unless whether about in into on onto at by very really ' +
     'el la los las un una unos unas y e o u pero ni de del al en con por para que mi mis tu tus su sus ' +
+    'si porque cuando como sobre desde hasta entre sin hacia muy ' +
     'nuestro nuestra nuestros nuestras lo se me te nos le les').split(/\s+/));
   // Of those, the ones that are never legitimately said twice in a row:
   // "the... the process" is a restart, so the repeat is dropped.
@@ -2478,7 +2508,9 @@
     const now = Date.now();
     logSr({ i: e.resultIndex, n: e.results.length,
             r: Array.prototype.slice.call(e.results, e.resultIndex)
-                 .map(res => [res.isFinal ? 1 : 0, transcriptOf(res)]) });
+                 .map(res => res.isFinal && res[0] && typeof res[0].confidence === 'number'
+                   ? [1, transcriptOf(res), Math.round(res[0].confidence * 1000) / 1000]
+                   : [res.isFinal ? 1 : 0, transcriptOf(res)]) });
 
     // Everything from srDone on, joined into one word list. Within it, only the
     // leading final results are settled; the rest is interim and still moving.
@@ -2553,7 +2585,7 @@
     flushPending(false);
 
     const tail = srOpen.slice(srTaken.length).join(' ');
-    const live = joinText(pendingText, tail);
+    const live = applyFixes(joinText(pendingText, tail));
     setLiveSource(live);
     scheduleInterim(live);
 
@@ -2570,7 +2602,8 @@
   function logSr(entry) {
     entry.t = Date.now();
     srLog.push(entry);
-    if (srLog.length > 1500) srLog.splice(0, srLog.length - 1500);
+    // ~2.5 hours of speech; the oldest events go first.
+    if (srLog.length > 40000) srLog.splice(0, srLog.length - 40000);
   }
 
   function downloadSpeechLog() {
@@ -2628,7 +2661,7 @@
   // Does this piece begin a new sentence? True at the start of a block, or
   // whenever the piece before it was closed with a full stop.
   function startsSentence(seg, idx) {
-    if (idx === 0) return true;
+    if (idx === 0) return !seg.continues;
     const prev = seg.pieces[idx - 1];
     return !!prev && /[.!?]$/.test(prev.punct || '');
   }
@@ -2757,9 +2790,27 @@
     return n;
   }
 
+  // A long block is closed at the next sentence end once it passes
+  // SEGMENT_MAX_WORDS, at a comma 20 words later, and mid-phrase only at 40 over.
+  // Cutting at exactly 60 words split half of all blocks mid-sentence.
+  function segmentFull(seg) {
+    const n = segWordCount(seg);
+    if (n < CFG.SEGMENT_MAX_WORDS) return false;
+    const last = seg.pieces[seg.pieces.length - 1];
+    const mark = (last && last.punct) || '';
+    if (/[.!?]/.test(mark)) return true;
+    if (mark === ',' && n >= CFG.SEGMENT_MAX_WORDS + 20) return true;
+    return n >= CFG.SEGMENT_MAX_WORDS + 40;
+  }
+
   function ensureSegment() {
-    if (currentSegment && currentSegment.srcLang === lang1 &&
-        segWordCount(currentSegment) < CFG.SEGMENT_MAX_WORDS) return currentSegment;
+    if (currentSegment && currentSegment.srcLang === lang1 && !segmentFull(currentSegment)) return currentSegment;
+    // Forced to cut mid-sentence: the next block carries on that sentence.
+    let continues = false;
+    if (currentSegment && currentSegment.srcLang === lang1) {
+      const last = currentSegment.pieces[currentSegment.pieces.length - 1];
+      continues = !!last && !/[.!?]/.test(last.punct || '');
+    }
     if (currentSegment) closeSegment();
 
     const seg = {
@@ -2767,6 +2818,7 @@
       time: nowTime(),
       srcLang: lang1,
       polished: false,
+      continues: continues,
       pieces: [],
       enSpans: [],
       esSpans: [],
@@ -2792,8 +2844,35 @@
     schedulePolish(done);
   }
 
+  // ─── Name fixes ───────────────────────────────────────────────────────────
+  // "Neato, needle = Nido" - whole words or phrases, any case.
+  let fixRules = [];
+  function setFixes(text) {
+    fixRules = [];
+    for (const line of String(text || '').split(/\n/)) {
+      const m = line.match(/^(.*?)(?:=>|=)(.*)$/);
+      if (!m) continue;
+      const to = m[2].trim();
+      for (const from of m[1].split(',')) {
+        const f = from.trim();
+        if (!f || !to || f.toLowerCase() === to.toLowerCase()) continue;
+        const body = f.split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
+        try {
+          fixRules.push({ re: new RegExp('(^|[^\\p{L}\\p{N}])' + body + '(?=$|[^\\p{L}\\p{N}])', 'giu'), to: to });
+        } catch (e) {}
+      }
+    }
+    // Longer phrases first, so "Mr SEC" wins over a rule for "SEC".
+    fixRules.sort((a, b) => b.re.source.length - a.re.source.length);
+  }
+  function applyFixes(text) {
+    if (!text || !fixRules.length) return text;
+    for (const r of fixRules) text = text.replace(r.re, (all, pre) => pre + r.to);
+    return text;
+  }
+
   function emitClause(text) {
-    let clean = text.trim();
+    let clean = applyFixes(text.trim());
     if (!clean) return;
 
     // The recogniser occasionally supplies its own full stop - treat it the
@@ -3739,7 +3818,7 @@
       if (bar.setPointerCapture) bar.setPointerCapture(e.pointerId);
       document.body.classList.add('pres-dragging');
       const move = (ev) => {
-        const h = (window.innerHeight - ev.clientY) / window.innerHeight * 100;
+        const h = ev.clientY / window.innerHeight * 100;   // band is above the divider
         bandHeight = Math.max(8, Math.min(80, Math.round(h * 2) / 2));
         applyBandHeight();
       };
