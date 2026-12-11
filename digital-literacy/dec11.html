@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technology at Nido | Digital Literacy Continuum Proposals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F8F7F4;
+  --band: #FFFFFF;
+  --ink: #0F172A;
+  --ink2: #1E293B;
+  --mute: #475569;
+  --hair: #D6D3CD;
+  --accent: #1B2A56;
+  --accent-text: #132043;
+  --accent-2: #9B1C26;
+  --accent-2-text: #7F1D1D;
+  --accent-3: #166534;
+  --accent-3-text: #14532D;
+  --accent-4: #92400E;
+  --accent-4-text: #78350F;
+  --accent-5: #334155;
+  --accent-5-text: #1E293B;
+  --soft-navy: #EEF1F7;
+  --soft-crimson: #F9EFF0;
+  --soft-sage: #EDF5F0;
+  --soft-amber: #FEF6EB;
+  --soft-slate: #F1F5F9;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 0 0 96px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* Top sticky tab bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(248, 247, 244, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hair);
+  padding: 14px clamp(18px, 4.5vw, 68px);
+}
+
+.topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.brand-label {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 16px;
+  color: var(--accent-text);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-sub {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mute);
+  margin-left: 8px;
+}
+
+.tab-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mute);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.tab-btn:hover {
+  background: var(--soft-navy);
+  color: var(--accent-text);
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.tab-btn:focus-visible,
+.pill-btn:focus-visible,
+.step-btn:focus-visible,
+.cite-chip:focus-visible,
+.popover-close:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+/* Page wrapper */
+.page-wrap {
+  padding: 44px clamp(18px, 4.5vw, 68px) 0;
+}
+
+.tab-panel[hidden] { display: none; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+.span-12 { grid-column: 1 / -1; }
+.span-10 { grid-column: 1 / span 10; }
+.span-8  { grid-column: 1 / span 8; }
+.span-6  { grid-column: 1 / span 6; }
+.span-4  { grid-column: 1 / span 4; }
+.col-5-12 { grid-column: 5 / -1; }
+
+.measure { max-width: 68ch; }
+
+/* Typography */
+h1 {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(28px, 3.8vw, 48px);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--accent-text);
+  margin: 0 0 16px;
+  text-wrap: balance;
+}
+
+.deck {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(18.5px, 1.8vw, 22px);
+  line-height: 1.5;
+  color: var(--ink2);
+  max-width: 66ch;
+  margin: 0 0 24px;
+  text-wrap: pretty;
+}
+
+h2 {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(22px, 2.3vw, 30px);
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0 0 14px;
+  text-wrap: balance;
+}
+
+h3 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 1.35;
+  color: var(--accent-text);
+  margin: 0 0 8px;
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  font-size: 15.5px;
+  line-height: 1.66;
+}
+
+p:last-child { margin-bottom: 0; }
+strong { color: var(--ink); font-weight: 700; }
+
+a {
+  color: var(--accent-2-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-text);
+  text-decoration-thickness: 2px;
+}
+
+/* Citation Hover / Click Chips & Popover */
+.cite-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 13px;
+  color: var(--mute);
+  background: var(--band);
+  border: 1px solid var(--hair);
+  padding: 8px 14px;
+  border-radius: 999px;
+  margin-bottom: 24px;
+}
+
+.cite-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: baseline;
+  font-family: 'Google Sans Code', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 2px 8px;
+  margin: 2px 2px 2px 0;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--soft-navy);
+  color: var(--accent-text);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cite-chip.digcomp {
+  border-color: var(--accent-3);
+  background: var(--soft-sage);
+  color: var(--accent-3-text);
+}
+
+.cite-chip.harvard {
+  border-color: var(--accent-2);
+  background: var(--soft-crimson);
+  color: var(--accent-2-text);
+}
+
+.cite-chip.chile {
+  border-color: var(--accent-4);
+  background: var(--soft-amber);
+  color: var(--accent-4-text);
+}
+
+.cite-chip.global {
+  border-color: var(--accent-5);
+  background: var(--soft-slate);
+  color: var(--accent-5-text);
+}
+
+.cite-chip:hover,
+.cite-chip[aria-expanded="true"] {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.cite-chip.digcomp:hover,
+.cite-chip.digcomp[aria-expanded="true"] {
+  background: var(--accent-3);
+  color: #FFFFFF;
+}
+
+.cite-chip.harvard:hover,
+.cite-chip.harvard[aria-expanded="true"] {
+  background: var(--accent-2);
+  color: #FFFFFF;
+}
+
+.cite-chip.chile:hover,
+.cite-chip.chile[aria-expanded="true"] {
+  background: var(--accent-4);
+  color: #FFFFFF;
+}
+
+.cite-chip.global:hover,
+.cite-chip.global[aria-expanded="true"] {
+  background: var(--accent-5);
+  color: #FFFFFF;
+}
+
+.cite-popover {
+  position: fixed;
+  z-index: 60;
+  width: min(420px, calc(100vw - 24px));
+  background: #FFFFFF;
+  border: 1px solid var(--accent);
+  border-top: 3px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+  padding: 16px 18px;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.cite-popover.digcomp { border-color: var(--accent-3); border-top-color: var(--accent-3); }
+.cite-popover.harvard { border-color: var(--accent-2); border-top-color: var(--accent-2); }
+.cite-popover.chile   { border-color: var(--accent-4); border-top-color: var(--accent-4); }
+.cite-popover.global  { border-color: var(--accent-5); border-top-color: var(--accent-5); }
+
+.cite-popover.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.popover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.popover-source {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.cite-popover.digcomp .popover-source { color: var(--accent-3-text); }
+.cite-popover.harvard .popover-source { color: var(--accent-2-text); }
+.cite-popover.chile .popover-source   { color: var(--accent-4-text); }
+.cite-popover.global .popover-source  { color: var(--accent-5-text); }
+
+.popover-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 2px 0 0;
+}
+
+.popover-path {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 11px;
+  color: var(--mute);
+  margin: 4px 0 10px;
+  padding: 4px 8px;
+  background: var(--soft-slate);
+  border-radius: 6px;
+}
+
+.popover-path[hidden] { display: none; }
+
+.popover-close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--mute);
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.popover-close:hover { background: var(--soft-navy); color: var(--ink); }
+
+.popover-quote {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  background: var(--paper);
+  border-left: 3px solid var(--accent);
+  font-family: 'Newsreader', Georgia, serif;
+  font-style: italic;
+  font-size: 14.2px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.cite-popover.digcomp .popover-quote { border-left-color: var(--accent-3); }
+.cite-popover.harvard .popover-quote { border-left-color: var(--accent-2); }
+.cite-popover.chile .popover-quote   { border-left-color: var(--accent-4); }
+.cite-popover.global .popover-quote  { border-left-color: var(--accent-5); }
+
+.popover-note {
+  font-size: 13.2px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 0 0 10px;
+}
+
+.popover-link { font-size: 13px; font-weight: 600; }
+.popover-link[hidden] { display: none; }
+
+/* Sections */
+.sec {
+  margin-top: 64px;
+  padding-top: 28px;
+  border-top: 1px solid var(--hair);
+}
+
+.intro-row {
+  padding-top: 24px;
+  border-top: 2px solid var(--accent-2);
+}
+
+/* Callout box */
+.logic-callout {
+  background: var(--band);
+  border: 1px solid var(--hair);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 18px 22px;
+  margin: 0 0 28px;
+}
+
+.logic-callout.warm {
+  border-left-color: var(--accent-2);
+}
+
+.logic-callout.sage {
+  border-left-color: var(--accent-3);
+}
+
+.logic-callout h3 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+}
+
+.logic-callout p {
+  font-size: 14.5px;
+  line-height: 1.58;
+  margin: 0 0 8px;
+}
+
+.logic-callout p:last-child { margin-bottom: 0; }
+
+/* Why pills */
+.why-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.why-chip {
+  background: var(--band);
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* Two-column Look-Fors */
+.lookfor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+  margin-top: 20px;
+}
+
+.lookfor-grid.single-col {
+  grid-template-columns: 1fr;
+  max-width: 780px;
+}
+
+.lookfor-col {
+  background: var(--band);
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 22px 24px;
+}
+
+.lookfor-col.teacher {
+  border-top-color: var(--accent-2);
+}
+
+.lookfor-col[hidden] { display: none; }
+
+.lookfor-col h3 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.lookfor-col.teacher h3 { color: var(--accent-2-text); }
+
+.lookfor-sub {
+  font-size: 13.5px;
+  color: var(--mute);
+  margin-bottom: 14px;
+}
+
+.lookfor-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink2);
+  font-size: 14.5px;
+  line-height: 1.58;
+}
+
+.lookfor-list li {
+  margin-bottom: 8px;
+}
+
+.lookfor-list li:last-child { margin-bottom: 0; }
+
+/* Dispositions / Attitudes strip */
+.attitudes-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.attitude-card {
+  background: var(--band);
+  border: 1px solid var(--hair);
+  border-top: 2px solid var(--accent-2);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+
+.attitude-card h3 {
+  font-size: 15.5px;
+  color: var(--accent-2-text);
+  margin-bottom: 6px;
+}
+
+.attitude-card p {
+  font-size: 13.8px;
+  line-height: 1.52;
+  margin-bottom: 8px;
+}
+
+/* Complementary context cards */
+.context-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
+  margin-top: 22px;
+}
+
+.context-card {
+  background: var(--band);
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  padding: 20px 22px;
+}
+
+.context-kicker {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--accent-4-text);
+  margin-bottom: 6px;
+}
+
+.context-kicker.global { color: var(--accent-5-text); }
+
+.context-card h3 {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
+.context-card p {
+  font-size: 14.4px;
+  line-height: 1.58;
+}
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+table.editorial-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14.4px;
+  line-height: 1.52;
+}
+
+table.editorial-table thead th {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--mute);
+  padding: 10px 14px 10px 0;
+  border-bottom: 2px solid var(--accent-text);
+  vertical-align: bottom;
+}
+
+table.editorial-table tbody td {
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+table.editorial-table tbody td:first-child {
+  font-weight: 700;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+/* Full-bleed band */
+.full-band {
+  margin-top: 64px;
+  margin-left: calc(-1 * clamp(18px, 4.5vw, 68px));
+  margin-right: calc(-1 * clamp(18px, 4.5vw, 68px));
+  padding: 44px clamp(18px, 4.5vw, 68px);
+  background: var(--band);
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+/* Controls & buttons */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 14px 0 18px;
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: 32px;
+}
+
+.control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mute);
+  margin-right: 4px;
+}
+
+.scroll-note {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.pill-btn {
+  appearance: none;
+  border: 1px solid var(--hair);
+  background: var(--band);
+  color: var(--ink2);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pill-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+
+.pill-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.pill-btn.warm-pill[aria-pressed="true"] {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: #FFFFFF;
+}
+
+.pill-btn.sage-pill[aria-pressed="true"] {
+  background: var(--accent-3);
+  border-color: var(--accent-3);
+  color: #FFFFFF;
+}
+
+.step-btn {
+  appearance: none;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent-text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.step-btn:hover { background: var(--accent); color: #FFFFFF; }
+
+.step-btn.warm {
+  border-color: var(--accent-2);
+  color: var(--accent-2-text);
+}
+
+.step-btn.warm:hover { background: var(--accent-2); color: #FFFFFF; }
+
+.jump-row {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ============================================================
+   AIRY HORIZONTAL PROGRESSION STRIPS
+   ============================================================ */
+.division-rail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  padding-bottom: 14px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid var(--accent);
+}
+
+.rail-short {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 17.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.rail-age {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 11.5px;
+  color: var(--mute);
+  margin-left: 6px;
+}
+
+.rail-name {
+  font-size: 12.5px;
+  color: var(--mute);
+  display: block;
+  margin-top: 2px;
+}
+
+.rail-level {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 11px;
+  color: var(--accent-3-text);
+  display: block;
+  margin-top: 2px;
+}
+
+.strand-band {
+  padding: 32px 0 36px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.strand-band:first-of-type { padding-top: 10px; }
+.strand-band:last-of-type { border-bottom: none; }
+.strand-band[hidden] { display: none; }
+
+.strand-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 20px;
+}
+
+.strand-title-group { max-width: 66ch; }
+
+.strand-title {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: clamp(21px, 2.1vw, 26px);
+  font-weight: 400;
+  color: var(--accent-text);
+  margin: 0 0 6px;
+}
+
+.strand-band.warm .strand-title { color: var(--accent-2-text); }
+.strand-band.sage .strand-title { color: var(--accent-3-text); }
+
+.strand-desc {
+  font-size: 14.8px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin: 0;
+}
+
+.strand-goals {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 11.5px;
+  color: var(--mute);
+}
+
+.strip-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px 20px;
+}
+
+.strip-col {
+  padding-top: 12px;
+  border-top: 2px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+}
+
+.strand-band.warm .strip-col   { border-top-color: var(--accent-2); }
+.strand-band.sage .strip-col   { border-top-color: var(--accent-3); }
+.strand-band.subtle .strip-col { border-top: 1px solid var(--hair); }
+
+.strip-col-div {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--mute);
+  margin-bottom: 5px;
+}
+
+.strip-col-focus {
+  font-size: 14.6px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  margin: 0 0 7px;
+}
+
+.strip-col-text {
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--ink2);
+  margin: 0 0 10px;
+}
+
+.strand-band.dev-band .strip-col-text {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 15.4px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.ai-note {
+  font-size: 12.8px;
+  line-height: 1.48;
+  color: var(--accent-text);
+  background: var(--soft-navy);
+  border-left: 2px solid var(--accent);
+  padding: 7px 10px;
+  border-radius: 0 4px 4px 0;
+  margin: 0 0 10px;
+}
+
+.platform-note {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--accent-3-text);
+  background: var(--soft-sage);
+  border-left: 2px solid var(--accent-3);
+  padding: 6px 9px;
+  border-radius: 0 4px 4px 0;
+  margin: 0 0 10px;
+}
+
+.strip-col-cites {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.boundary-pair {
+  margin-top: 4px;
+  padding: 14px 16px;
+  background: var(--band);
+  border-left: 3px solid var(--accent);
+}
+
+.boundary-pair.protect { border-left-color: var(--accent-2); }
+
+.boundary-pair p {
+  font-size: 13.8px;
+  line-height: 1.55;
+  margin: 0 0 8px;
+}
+
+.boundary-pair p:last-child { margin-bottom: 0; }
+
+/* Sources list */
+ol.sources {
+  margin: 16px 0 0;
+  padding-left: 22px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+ol.sources li { margin-bottom: 7px; }
+
+@media (max-width: 1120px) {
+  .division-rail { display: none; }
+  .strip-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .attitudes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .span-10, .span-8, .span-6, .span-4, .col-5-12 { grid-column: 1 / -1; }
+  .lookfor-grid, .context-grid, .strip-5, .attitudes-grid { grid-template-columns: 1fr; gap: 18px; }
+  .sec { margin-top: 48px; }
+  .brand-sub { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <span class="brand-label">Technology at Nido</span>
+      <span class="brand-sub">Digital Literacy &amp; AI Continuum Proposals</span>
+    </div>
+    <nav class="tab-nav" role="tablist" aria-label="Proposal views">
+      <button type="button" class="tab-btn" id="tab-framing" role="tab" aria-selected="true" aria-controls="panel-framing">Framing &amp; Look-Fors</button>
+      <button type="button" class="tab-btn" id="tab-opt1" role="tab" aria-selected="false" aria-controls="panel-opt1">Option 1: 4-Strand Whiteboard</button>
+      <button type="button" class="tab-btn" id="tab-opt2" role="tab" aria-selected="false" aria-controls="panel-opt2">Option 2: OECD All-Tech</button>
+      <button type="button" class="tab-btn" id="tab-tools" role="tab" aria-selected="false" aria-controls="panel-tools">Tools &amp; Workflows Layer</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Shared Citation Popover -->
+<div id="cite-popover" class="cite-popover" role="dialog" aria-modal="false" aria-hidden="true">
+  <div class="popover-top">
+    <div>
+      <div id="pop-source" class="popover-source"></div>
+      <div id="pop-title" class="popover-title"></div>
+    </div>
+    <button type="button" class="popover-close" id="pop-close" aria-label="Close citation">&times;</button>
+  </div>
+  <div id="pop-path" class="popover-path" hidden></div>
+  <p id="pop-quote" class="popover-quote"></p>
+  <p id="pop-note" class="popover-note"></p>
+  <a id="pop-link" class="popover-link" href="https://ailiteracyframework.org/frameworks/" target="_blank" rel="noopener noreferrer">Open source</a>
+</div>
+
+<main class="page-wrap">
+
+  <!-- ========================================================= -->
+  <!-- TAB 1: FRAMING, LOOK-FORS & COMPLEMENTARY CONTEXT         -->
+  <!-- ========================================================= -->
+  <div id="panel-framing" class="tab-panel" role="tabpanel" aria-labelledby="tab-framing">
+    <section class="grid">
+      <div class="span-10">
+        <h1>Digital literacy at Nido: comparing continuum proposals</h1>
+        <p class="deck">A working set of proposals built from our visioning notes, whiteboard strands, Chilean curriculum context, and international frameworks so our team can decide how to organize what students learn from Early Years through High School.</p>
+        <div class="cite-legend">
+          <span>Click or hover any badge to inspect the source:</span>
+          <button type="button" class="cite-chip" data-cite="oecd-domains">OECD AILit</button>
+          <button type="button" class="cite-chip digcomp" data-cite="dc-overview">DigComp 3.0</button>
+          <button type="button" class="cite-chip harvard" data-cite="harvard-commitments">Harvard Compass</button>
+          <button type="button" class="cite-chip chile" data-cite="mineduc-overview">Chile / MINEDUC</button>
+          <button type="button" class="cite-chip global" data-cite="iste-overview">ISTE / Global</button>
+        </div>
+      </div>
+
+      <div class="span-12 intro-row grid" style="margin-top: 6px;">
+        <div class="span-4">
+          <h2>Why teach digital literacy?</h2>
+        </div>
+        <div class="col-5-12 measure">
+          <p>Classrooms no longer have four walls. Students grow up inside multiple interconnected environments where home, school, peers, and digital tools constantly shape one another <button type="button" class="cite-chip chile" data-cite="band-ecology">Centro BAND</button>. Our shared vision keeps humans at the center, building digital literacy through three intertwined pieces: <strong>Modeling</strong>, <strong>Skills</strong>, and <strong>Tools</strong>.</p>
+          <div class="why-chips">
+            <span class="why-chip">Safety</span>
+            <span class="why-chip">Connection</span>
+            <span class="why-chip">Independence</span>
+            <span class="why-chip">Agency</span>
+            <span class="why-chip">Navigating Worlds</span>
+            <span class="why-chip">Critical Consumers</span>
+            <span class="why-chip">Human-Centered Trade-Offs</span>
+          </div>
+          <p>Technology at Nido is any tool that helps us do more than we can with our own hands, hearts, and brains. Tools are never neutral: every choice carries social, environmental, economic, and cognitive trade-offs. We use tools deliberately to widen participation, manage cognitive load, and create time for human connection <button type="button" class="cite-chip harvard" data-cite="harvard-loop">Harvard Human Loop</button> <button type="button" class="cite-chip global" data-cite="unesco-human">UNESCO</button>.</p>
+          <div class="jump-row">
+            <button type="button" class="step-btn" id="jump-opt1">Option 1: 4-Strand Whiteboard</button>
+            <button type="button" class="step-btn" id="jump-opt2">Option 2: OECD All-Tech</button>
+            <button type="button" class="step-btn warm" id="jump-tools">Tools &amp; Workflows Layer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUTURE-READY ATTITUDES (NIDO DISPOSITIONS) -->
+    <section class="sec grid">
+      <div class="span-12">
+        <h2>Future-ready attitudes anchored in Nido's Dispositions</h2>
+        <p class="measure">Rather than inventing a fifth standalone strand for "Future-ready attitudes," both continuum proposals treat Nido's five Transdisciplinary Dispositions as the cross-cutting attitudes layer that runs through every division and every strand <button type="button" class="cite-chip" data-cite="oecd-def">OECD KSA</button> <button type="button" class="cite-chip global" data-cite="ac-overview">Australian Curriculum</button>.</p>
+        <div class="attitudes-grid">
+          <div class="attitude-card">
+            <h3>Empathy</h3>
+            <p>Attend to social inclusion, diverse perspectives, and how digital choices or biased systems affect real people.</p>
+            <button type="button" class="cite-chip digcomp" data-cite="dc-4-3">DigComp 4.3</button>
+            <button type="button" class="cite-chip" data-cite="oecd-engage-6">OECD Engage 6</button>
+          </div>
+          <div class="attitude-card">
+            <h3>Reflection</h3>
+            <p>Notice which thinking is our own, where confusion signals learning, and how tools shape attention and design choices.</p>
+            <button type="button" class="cite-chip" data-cite="oecd-create-3">OECD Create 3</button>
+            <button type="button" class="cite-chip harvard" data-cite="harvard-ues-9-11">Harvard 9-11</button>
+          </div>
+          <div class="attitude-card">
+            <h3>Curiosity</h3>
+            <p>Look beneath the surface of tools, inputs, outputs, and algorithms to understand how they work instead of treating results as magic.</p>
+            <button type="button" class="cite-chip" data-cite="oecd-engage-2">OECD Engage 2</button>
+            <button type="button" class="cite-chip" data-cite="oecd-shape-1">OECD Shape 1</button>
+          </div>
+          <div class="attitude-card">
+            <h3>Perseverance</h3>
+            <p>Stay with debugging, prototyping, and messy drafts long enough to build genuine capability rather than outsourcing the effort.</p>
+            <button type="button" class="cite-chip harvard" data-cite="harvard-ms-12-14">Harvard 12-14</button>
+            <button type="button" class="cite-chip global" data-cite="iste-4">ISTE 4.d</button>
+          </div>
+          <div class="attitude-card">
+            <h3>Self-Direction</h3>
+            <p>Decide when to use a tool and when to refuse it, protect personal data, and transfer skills to unfamiliar technologies.</p>
+            <button type="button" class="cite-chip" data-cite="oecd-refusal">OECD Refusal</button>
+            <button type="button" class="cite-chip global" data-cite="iste-1">ISTE 1.d</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENT & TEACHER LOOK-FORS -->
+    <section class="sec grid">
+      <div class="span-12">
+        <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px;">
+          <div>
+            <h2>Look-fors: Students and Teachers in action</h2>
+            <p class="measure">From our whiteboard fork: digital literacy grows when <strong>student tech use</strong> and <strong>teacher modeling</strong> reinforce each other across subjects.</p>
+          </div>
+          <div class="control-group" role="group" aria-label="Filter Look-Fors view">
+            <button type="button" class="pill-btn lookfor-pill" data-lf="both" aria-pressed="true">Both Side by Side</button>
+            <button type="button" class="pill-btn lookfor-pill" data-lf="students" aria-pressed="false">Students Only</button>
+            <button type="button" class="pill-btn lookfor-pill warm-pill" data-lf="teachers" aria-pressed="false">Teachers Only</button>
+          </div>
+        </div>
+
+        <div id="lookfor-grid" class="lookfor-grid">
+          <div id="lf-students" class="lookfor-col">
+            <h3>Students</h3>
+            <p class="lookfor-sub">Student tech use to build agency, inquiry, and digital literacy</p>
+            <ul class="lookfor-list">
+              <li>Move comfortably between media to show understanding (diagrams, tables, presentations, videos).</li>
+              <li>Research and learn new things using both divergent and convergent thinking, critically evaluating sources and tools.</li>
+              <li>Help one another use technology in ethical ways and as a tool for meaningful changemaking.</li>
+              <li>Connect respectfully with people online, including partners in other parts of the world around shared interests.</li>
+              <li>Reflect on how tools affect their own thinking and design processes, and evaluate their own use of AI and other technologies.</li>
+              <li>Use AI purposefully to support learning (exam prep, proof review, explanations, and practice) without bypassing their own effort.</li>
+              <li>Practice strong security habits, proactively protect their data and interactions, and verbalize online and AI opportunities, risks, and trade-offs.</li>
+              <li>Understand the effect their digital actions have on others and the wider world, carrying future-ready attitudes.</li>
+            </ul>
+          </div>
+
+          <div id="lf-teachers" class="lookfor-col teacher">
+            <h3>Teachers</h3>
+            <p class="lookfor-sub">Teacher tech use to model habits and facilitate deeper learning in all subjects</p>
+            <ul class="lookfor-list">
+              <li>Use technology purposefully when it adds genuine learning value, and use it to free up time for tasks that require human connection and input.</li>
+              <li>Model ethical, transparent use of technology and AI, showing how they use AI to solve problems, design, build prototypes, and inquire.</li>
+              <li>Explicitly teach and model strong digital citizenship, good security practices, and proactive protection of student data and interactions.</li>
+              <li>Model AI use that boosts deeper learning rather than shortcutting student thinking.</li>
+              <li>Design safe digital tools and environments for students to practice source analysis and critical inquiry.</li>
+              <li>Use a variety of tech tools confidently to optimize lesson prep, learning analysis, and operational tasks.</li>
+              <li>Articulate and weigh the trade-offs of their own technology choices openly with colleagues and students.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPLEMENTARY CONTEXT: CHILE & GLOBAL -->
+    <section class="full-band">
+      <div class="grid">
+        <div class="span-12">
+          <h2>Complementary context: Chilean and international anchors</h2>
+          <p class="measure">These sources do not dictate Nido's organizing spine, but they ground our choices in Santiago's local reality and show where our continuum naturally covers national expectations and global research.</p>
+
+          <div class="context-grid">
+            <div class="context-card">
+              <div class="context-kicker">CHILEAN CONTEXT</div>
+              <h3>Interconnected environments and household access</h3>
+              <p><strong>Centro BAND</strong> applies Bronfenbrenner's ecological model to show that children develop across interconnected home, school, peer, and digital environments in a reciprocal relationship <button type="button" class="cite-chip chile" data-cite="band-ecology">Centro BAND</button>.</p>
+              <p><strong>CEPAL</strong> evidence highlights that home remains the primary place of internet access, meaning schools play a crucial equity role in providing systematic pedagogical guidance that does not depend solely on household digital capital <button type="button" class="cite-chip chile" data-cite="cepal-home">CEPAL</button>.</p>
+              <p><strong>Local Digital Citizenship pillars</strong> (Alfabetización Digital, Ciberciudadanía, Colaboración y Comunicación Digital) align directly with our Citizenship and Tools layers <button type="button" class="cite-chip chile" data-cite="gonzalo-dc">Digital Citizenship</button>.</p>
+            </div>
+
+            <div class="context-card">
+              <div class="context-kicker global">INTERNATIONAL BENCHMARKS</div>
+              <h3>Why we combine multiple frameworks</h3>
+              <p><strong>EC &amp; OECD AILit (2026)</strong> gives the four human postures (Engage, Create, Manage, Shape), which generalize cleanly to all technology while naming AI-specific risks <button type="button" class="cite-chip" data-cite="oecd-domains">OECD AILit</button>.</p>
+              <p><strong>EU DigComp 3.0 (2025)</strong> provides 21 technology-neutral competences and an autonomy scale from Basic to Advanced <button type="button" class="cite-chip digcomp" data-cite="dc-levels">DigComp Levels</button>.</p>
+              <p><strong>Harvard Compass (2026)</strong> sets age-specific developmental boundaries <button type="button" class="cite-chip harvard" data-cite="harvard-commitments">Harvard Compass</button>, while <strong>ISTE 2016</strong> adds useful autonomy scaffolding and Computational Thinking indicators <button type="button" class="cite-chip global" data-cite="iste-5">ISTE 5</button> alongside <strong>Australian Curriculum</strong> <button type="button" class="cite-chip global" data-cite="ac-overview">ACARA</button>, <strong>UNESCO</strong> <button type="button" class="cite-chip global" data-cite="unesco-human">UNESCO</button>, and <strong>ICDL</strong> <button type="button" class="cite-chip global" data-cite="icdl-overview">ICDL</button>.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-top: 28px;">
+            <h3>How Nido's continuum naturally covers Chile's MINEDUC Currículum Nacional</h3>
+            <table class="editorial-table">
+              <thead>
+                <tr>
+                  <th>Chilean Level</th>
+                  <th>MINEDUC Expectation (TIC, Lengua, Ciudadanía)</th>
+                  <th>Where It Lives in Nido's Proposals</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1°–2° básico (LES)</td>
+                  <td>Use drawing/educational software; create, edit, and save documents; guided online search; safe internet use and copyright respect. <button type="button" class="cite-chip chile" data-cite="mineduc-1-2">TE01-02 OA 05-07</button></td>
+                  <td>Covered in Critical Consumers (guided search), Ethical Use (copyright/safety), and Tools &amp; Workflows (saving/editing files).</td>
+                </tr>
+                <tr>
+                  <td>3°–4° básico (LES/UES)</td>
+                  <td>Presentations and document formatting; safe search (3°); spreadsheets, simple graphs, and explicit source evaluation (4°). <button type="button" class="cite-chip chile" data-cite="mineduc-3-4">TE03-04 OA 05-07</button></td>
+                  <td>Covered in Critical Consumers (source credibility) and Tools &amp; Workflows (spreadsheets, charts, formatting).</td>
+                </tr>
+                <tr>
+                  <td>5°–6° básico (UES)</td>
+                  <td>Presentations and spreadsheets for research; sharing online with attention to privacy (5°); publishing online following platform rules (6°). <button type="button" class="cite-chip chile" data-cite="mineduc-5-6">TE05-06 OA 05-07</button></td>
+                  <td>Covered in Ethical Use (privacy/sharing decisions), Digital Citizenship, and Tools &amp; Workflows. Nido extends this with AI claim verification.</td>
+                </tr>
+                <tr>
+                  <td>7° básico–2° medio (MS/HS)</td>
+                  <td>Design solutions, document projects, ethical audience communication, collaborative publishing; media and social media bias analysis in Lengua y Literatura. <button type="button" class="cite-chip chile" data-cite="mineduc-7-2m">TE07-2M &amp; LE07-08</button></td>
+                  <td>Covered in Design &amp; Computational Thinking, Critical Consumers (feeds/bias), and Digital Citizenship.</td>
+                </tr>
+                <tr>
+                  <td>3°–4° medio (HS)</td>
+                  <td>Examine quality of evidence in online texts/memes and address harassment/discrimination (3° medio); evaluate media/IT impact on democracy and privacy (4° medio). <button type="button" class="cite-chip chile" data-cite="mineduc-3m-4m">LELI-3M &amp; ECIU-4M</button></td>
+                  <td>Covered in Critical Consumers (system/evidence audits) and Ethical Use &amp; Action (digital rights, democracy, four-dimensional trade-offs).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec grid">
+      <div class="span-10">
+        <h2>Primary Sources</h2>
+        <ol class="sources">
+          <li>The International School Nido de Aguilas: Vision, Mission, Portrait of a Nido Learner, Transdisciplinary Learning Goals, Core Values, and <em>Technology at Nido</em> philosophy.</li>
+          <li>European Commission &amp; OECD: <a href="https://ailiteracyframework.org/frameworks/" target="_blank" rel="noopener noreferrer">Interactive AILit Framework</a> and <a href="https://ailiteracyframework.org/blog/empowering-learners-for-the-age-of-ai-literacy-framework/" target="_blank" rel="noopener noreferrer">AILit Launch Overview (June 2026)</a>.</li>
+          <li>European Commission JRC: <a href="https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en" target="_blank" rel="noopener noreferrer">DigComp 3.0 (Fifth Edition, November 2025)</a>.</li>
+          <li>Harvard Graduate School of Education: <a href="https://compass.gse.harvard.edu/explore/" target="_blank" rel="noopener noreferrer">Compass Collaborative AI Guidance by Age Explorer</a> and <a href="https://compass.gse.harvard.edu/about/" target="_blank" rel="noopener noreferrer">About Compass (2026)</a>.</li>
+          <li>Chilean Context: MINEDUC Currículum Nacional (Tecnología TIC, Lengua y Literatura, Educación Ciudadana, OAT), <a href="https://centroband.cl/investigacion/" target="_blank" rel="noopener noreferrer">Centro BAND (Ecological Model)</a>, and <a href="https://repositorio.cepal.org/server/api/core/bitstreams/a2e077c2-8fec-4ecb-bfea-614f22c09d87/content" target="_blank" rel="noopener noreferrer">CEPAL Report on Home Access &amp; Digital Capital</a>.</li>
+          <li>Global References: ISTE Standards for Students (2016 Age Band Articulations, Ages 4 to 14), Australian Curriculum Digital Literacy, UNESCO Human-Centred Innovation, and ICDL.</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 2: OPTION 1 — 4-STRAND WHITEBOARD MODEL               -->
+  <!-- ========================================================= -->
+  <div id="panel-opt1" class="tab-panel" role="tabpanel" aria-labelledby="tab-opt1" hidden>
+    <section class="grid">
+      <div class="span-10">
+        <h1>Option 1: The 4-strand whiteboard continuum</h1>
+        <p class="deck">Organizes the continuum directly around the team's whiteboard threads, unpacking the OECD strand so there is no overlap and giving Computational Thinking a clear home from Early Years to High School.</p>
+      </div>
+    </section>
+
+    <div class="logic-callout warm">
+      <h3>How the OECD subtraction works in Option 1</h3>
+      <p><strong>Digital Citizenship</strong> covers social interaction, belonging, and wellbeing. <strong>Critical Consumers</strong> covers media, information, data, and AI evaluation (OECD Engage 1 to 4). <strong>Ethical Use &amp; Action</strong> covers privacy, security, authorship, refusal, sustainability, and civic action (OECD Engage 5 to 7, Create 4, Manage/Refusal). What remains from OECD (<strong>Create 1 to 3</strong> and <strong>Shape</strong>) joins with <strong>DigComp 3.4</strong> and <strong>ISTE 4 &amp; 5</strong> to form Strand 4: <strong>Creating, Designing &amp; Computational Thinking</strong>.</p>
+      <p>Operational tool skills (typing, file management, calendaring, spreadsheets, video editing, prompting) live cleanly in the companion <strong>Tools &amp; Workflows Layer</strong> tab.</p>
+    </div>
+
+    <div class="controls-bar">
+      <div class="control-group" role="group" aria-label="Filter Option 1 strands">
+        <span class="control-label">Show</span>
+        <button type="button" class="pill-btn opt1-pill" data-row="all" aria-pressed="true">Full Continuum</button>
+        <button type="button" class="pill-btn opt1-pill" data-row="citizenship" aria-pressed="false">1. Digital Citizenship</button>
+        <button type="button" class="pill-btn opt1-pill" data-row="consumers" aria-pressed="false">2. Critical Consumers</button>
+        <button type="button" class="pill-btn opt1-pill warm-pill" data-row="ethics" aria-pressed="false">3. Ethical Use &amp; Action</button>
+        <button type="button" class="pill-btn opt1-pill sage-pill" data-row="ct" aria-pressed="false">4. Design &amp; Comp. Thinking</button>
+        <button type="button" class="pill-btn opt1-pill" data-row="boundaries" aria-pressed="false">Help vs. Practice</button>
+        <button type="button" class="pill-btn opt1-pill" data-row="examples" aria-pressed="false">Classroom Examples</button>
+      </div>
+      <span class="scroll-note">Compare with <button type="button" class="cite-chip" id="opt1-to-opt2">Option 2: OECD All-Tech</button> or <button type="button" class="cite-chip digcomp" id="opt1-to-tools">Tools Layer</button></span>
+    </div>
+
+    <div class="division-rail" aria-hidden="true">
+      <div class="rail-step"><span class="rail-short">EYS</span><span class="rail-age">Ages 3-5</span><span class="rail-name">Early Years</span><span class="rail-level">DigComp: Emerging Basic</span></div>
+      <div class="rail-step"><span class="rail-short">LES</span><span class="rail-age">Ages 6-8</span><span class="rail-name">Lower Elementary</span><span class="rail-level">DigComp: Basic (guided)</span></div>
+      <div class="rail-step"><span class="rail-short">UES</span><span class="rail-age">Ages 9-11</span><span class="rail-name">Upper Elementary</span><span class="rail-level">DigComp: Intermediate</span></div>
+      <div class="rail-step"><span class="rail-short">MS</span><span class="rail-age">Ages 12-14</span><span class="rail-name">Middle School</span><span class="rail-level">DigComp: Upper Interm.</span></div>
+      <div class="rail-step"><span class="rail-short">HS</span><span class="rail-age">Ages 15-17</span><span class="rail-name">High School</span><span class="rail-level">DigComp: Advanced</span></div>
+    </div>
+
+    <div id="opt1-body"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 3: OPTION 2 — GENERALIZED OECD ALL-TECH MODEL         -->
+  <!-- ========================================================= -->
+  <div id="panel-opt2" class="tab-panel" role="tabpanel" aria-labelledby="tab-opt2" hidden>
+    <section class="grid">
+      <div class="span-10">
+        <h1>Option 2: Generalized OECD "All-Tech" continuum</h1>
+        <p class="deck">Keeps OECD's four action verbs (Engage, Create, Manage, Shape) generalized across all technology, explicitly notes what is unique to AI inside each band, and weaves Computational Thinking directly into Create and Shape.</p>
+      </div>
+    </section>
+
+    <div class="logic-callout">
+      <h3>How Option 2 differs from Option 1</h3>
+      <p>Instead of separating Citizenship, Critical Consumers, and Ethics into their own strands, Option 2 organizes around what students <em>do</em> with technology: <strong>Engage</strong> (inquire and critique), <strong>Create</strong> (express, code, and prototype), <strong>Manage</strong> (collaborate, protect privacy/wellbeing, and decide when not to use a tool), and <strong>Shape</strong> (analyze systems, decompose problems, and weigh trade-offs). Each cell includes an <strong>AI-specific lens</strong> so teachers see where AI introduces something genuinely new.</p>
+    </div>
+
+    <div class="controls-bar">
+      <div class="control-group" role="group" aria-label="Filter Option 2 strands">
+        <span class="control-label">Show</span>
+        <button type="button" class="pill-btn opt2-pill" data-row="all" aria-pressed="true">Full Continuum</button>
+        <button type="button" class="pill-btn opt2-pill" data-row="engage" aria-pressed="false">Engage with Tech</button>
+        <button type="button" class="pill-btn opt2-pill sage-pill" data-row="create" aria-pressed="false">Create with Tech</button>
+        <button type="button" class="pill-btn opt2-pill warm-pill" data-row="manage" aria-pressed="false">Manage Tech</button>
+        <button type="button" class="pill-btn opt2-pill warm-pill" data-row="shape" aria-pressed="false">Shape Tech</button>
+        <button type="button" class="pill-btn opt2-pill" data-row="boundaries" aria-pressed="false">Help vs. Practice</button>
+        <button type="button" class="pill-btn opt2-pill" data-row="examples" aria-pressed="false">Classroom Examples</button>
+      </div>
+      <span class="scroll-note">Compare with <button type="button" class="cite-chip harvard" id="opt2-to-opt1">Option 1: 4-Strand Whiteboard</button> or <button type="button" class="cite-chip digcomp" id="opt2-to-tools">Tools Layer</button></span>
+    </div>
+
+    <div class="division-rail" aria-hidden="true">
+      <div class="rail-step"><span class="rail-short">EYS</span><span class="rail-age">Ages 3-5</span><span class="rail-name">Early Years</span><span class="rail-level">DigComp: Emerging Basic</span></div>
+      <div class="rail-step"><span class="rail-short">LES</span><span class="rail-age">Ages 6-8</span><span class="rail-name">Lower Elementary</span><span class="rail-level">DigComp: Basic (guided)</span></div>
+      <div class="rail-step"><span class="rail-short">UES</span><span class="rail-age">Ages 9-11</span><span class="rail-name">Upper Elementary</span><span class="rail-level">DigComp: Intermediate</span></div>
+      <div class="rail-step"><span class="rail-short">MS</span><span class="rail-age">Ages 12-14</span><span class="rail-name">Middle School</span><span class="rail-level">DigComp: Upper Interm.</span></div>
+      <div class="rail-step"><span class="rail-short">HS</span><span class="rail-age">Ages 15-17</span><span class="rail-name">High School</span><span class="rail-level">DigComp: Advanced</span></div>
+    </div>
+
+    <div id="opt2-body"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 4: TOOLS & WORKFLOWS LAYER (OVERLAY CONTINUUM)        -->
+  <!-- ========================================================= -->
+  <div id="panel-tools" class="tab-panel" role="tabpanel" aria-labelledby="tab-tools" hidden>
+    <section class="grid">
+      <div class="span-10">
+        <h1>Tools &amp; Workflows layer (companion continuum)</h1>
+        <p class="deck">Platform-agnostic operational skills that sit on top of whichever conceptual framework Nido adopts. These skills are durable across tools, yet we teach them intentionally on concrete platforms so students build real independence.</p>
+      </div>
+    </section>
+
+    <div class="logic-callout sage">
+      <h3>Designed to live as a separate companion layer</h3>
+      <p>Keyboarding, file management, calendaring, spreadsheets, video editing, account security, and AI prompting belong across every division without crowding out deeper thinking strands. Each cell below states the <strong>durable skill</strong> first, followed by an illustrative <strong>Nido platform home</strong> where teachers can anchor instruction.</p>
+    </div>
+
+    <div class="controls-bar">
+      <div class="control-group" role="group" aria-label="Filter Tools and Workflows skill families">
+        <span class="control-label">Show</span>
+        <button type="button" class="pill-btn tools-pill" data-row="all" aria-pressed="true">All Skill Families</button>
+        <button type="button" class="pill-btn tools-pill" data-row="input" aria-pressed="false">Input &amp; Navigation</button>
+        <button type="button" class="pill-btn tools-pill" data-row="org" aria-pressed="false">Files &amp; Calendaring</button>
+        <button type="button" class="pill-btn tools-pill sage-pill" data-row="data" aria-pressed="false">Data &amp; Spreadsheets</button>
+        <button type="button" class="pill-btn tools-pill" data-row="media" aria-pressed="false">Multimodal &amp; Video</button>
+        <button type="button" class="pill-btn tools-pill warm-pill" data-row="security" aria-pressed="false">Security Hygiene</button>
+        <button type="button" class="pill-btn tools-pill warm-pill" data-row="prompting" aria-pressed="false">AI Prompting &amp; Context</button>
+      </div>
+      <span class="scroll-note">Pairs with <button type="button" class="cite-chip harvard" id="tools-to-opt1">Option 1</button> or <button type="button" class="cite-chip" id="tools-to-opt2">Option 2</button></span>
+    </div>
+
+    <div class="division-rail" aria-hidden="true">
+      <div class="rail-step"><span class="rail-short">EYS</span><span class="rail-age">Ages 3-5</span><span class="rail-name">Early Years</span><span class="rail-level">Adult-guided</span></div>
+      <div class="rail-step"><span class="rail-short">LES</span><span class="rail-age">Ages 6-8</span><span class="rail-name">Lower Elementary</span><span class="rail-level">Guided routines</span></div>
+      <div class="rail-step"><span class="rail-short">UES</span><span class="rail-age">Ages 9-11</span><span class="rail-name">Upper Elementary</span><span class="rail-level">Independent workflows</span></div>
+      <div class="rail-step"><span class="rail-short">MS</span><span class="rail-age">Ages 12-14</span><span class="rail-name">Middle School</span><span class="rail-level">Multi-tool fluency</span></div>
+      <div class="rail-step"><span class="rail-short">HS</span><span class="rail-age">Ages 15-17</span><span class="rail-name">High School</span><span class="rail-level">Autonomous toolchains</span></div>
+    </div>
+
+    <div id="tools-body"></div>
+  </div>
+
+</main>
+
+<script>
+const CITATIONS = {
+  /* OECD */
+  'oecd-domains': {
+    type: 'oecd',
+    source: 'EC & OECD AILit Framework (June 2026)',
+    title: 'Four Domains of AI Literacy',
+    quote: 'The framework spans four domains: Engage with AI, Create with AI, Manage AI, and Shape AI, covering awareness, creative use, responsible decision making, and how AI systems are shaped by human values.',
+    note: 'At Nido, we test both generalizing these four verbs to all technology (Option 2) and unpacking what remains after Citizenship, Critical Consumers, and Ethics are separated (Option 1).',
+    url: 'https://ailiteracyframework.org/blog/empowering-learners-for-the-age-of-ai-literacy-framework/'
+  },
+  'oecd-def': {
+    type: 'oecd',
+    source: 'EC & OECD AILit Framework (June 2026)',
+    title: 'Knowledge, Skills, and Future-Ready Attitudes',
+    quote: 'AI literacy represents the technical knowledge, durable skills and future-ready attitudes required to thrive in a world influenced by AI.',
+    note: 'Connects directly to Nido using its five Transdisciplinary Dispositions as the future-ready attitudes layer.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-engage-1': {
+    type: 'oecd',
+    source: 'OECD AILit · Engage 1',
+    title: 'Recognise Role and Influence',
+    quote: 'Engage with AI 1: Recognise AI\'s role and influence in different contexts.',
+    note: 'Generalized across technology: noticing how everyday physical and digital tools shape our classroom and daily routines.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-engage-2': {
+    type: 'oecd',
+    source: 'OECD AILit · Engage 2',
+    title: 'Clarify How Systems Work',
+    quote: 'Engage with AI 2: Describe how AI systems perform tasks using language that addresses and clarifies common misconceptions.',
+    note: 'Builds Curiosity: understanding inputs, outputs, and processes rather than treating digital or AI results as magic.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-engage-3': {
+    type: 'oecd',
+    source: 'OECD AILit · Engage 3',
+    title: 'Evaluate Outputs Critically',
+    quote: 'Engage with AI 3: Evaluate whether AI outputs should be accepted, revised or rejected.',
+    note: 'Core to Critical Consumers and purposeful AI use in Upper Elementary through High School.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-engage-4': {
+    type: 'oecd',
+    source: 'OECD AILit · Engage 4',
+    title: 'Examine Recommendations and Perspectives',
+    quote: 'Engage with AI 4: Examine how predictive AI systems provide recommendations that can inform or limit perspectives.',
+    note: 'Guides students to inspect search rankings, social feeds, and missing viewpoints.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-engage-5': {
+    type: 'oecd',
+    source: 'OECD AILit · Engage 5',
+    title: 'Energy and Natural Resource Use',
+    quote: 'Engage with AI 5: Compare how AI systems consume energy and natural resources.',
+    note: 'Pairs with DigComp 4.4 to ground ecological trade-offs and device lifecycles.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-engage-6': {
+    type: 'oecd',
+    source: 'OECD AILit · Engage 6',
+    title: 'Societal Bias',
+    quote: 'Engage with AI 6: Explain how AI (Technology) could be used to amplify societal biases.',
+    note: 'Links Critical Consumers and Empathy when auditing datasets, media feeds, and AI responses.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-engage-7': {
+    type: 'oecd',
+    source: 'OECD AILit · Engage 7',
+    title: 'Alignment with Human Values',
+    quote: 'Engage with AI 7: Analyse how well the use of an AI system aligns with ethical principles and human values.',
+    note: 'Anchors Ethical Use & Action and Changemakers.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-create-1': {
+    type: 'oecd',
+    source: 'OECD AILit · Create 1',
+    title: 'Build Upon Original Ideas',
+    quote: 'Create with AI 1: Use AI (Technology) systems to explore new perspectives and approaches that build upon original ideas.',
+    note: 'Part of the unpacked OECD residual in Option 1: student originality comes first.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-create-2': {
+    type: 'oecd',
+    source: 'OECD AILit · Create 2',
+    title: 'Visualise and Prototype',
+    quote: 'Create with AI 2: Visualise, prototype and combine ideas using different types of (Technology) AI systems.',
+    note: 'Pairs with ISTE 4 (Innovative Designer) and Computational Thinking for iterative prototyping.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-create-3': {
+    type: 'oecd',
+    source: 'OECD AILit · Create 3',
+    title: 'Elicit Feedback and Support Reflection',
+    quote: 'Create with AI 3: Direct generative AI systems to elicit feedback, refine results and support reflection.',
+    note: 'Matches our student look-for: using AI purposefully for exam prep, proof review, and counterarguments after drafting.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-create-4': {
+    type: 'oecd',
+    source: 'OECD AILit · Create 4',
+    title: 'Authenticity and Intellectual Property',
+    quote: 'Create with AI 4: Analyse how AI can safeguard or violate content authenticity and intellectual property.',
+    note: 'Anchors transparent authorship and copyright in Ethical Use & Action.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-manage-1': {
+    type: 'oecd',
+    source: 'OECD AILit · Manage 1',
+    title: 'Decide Whether to Use a Tool',
+    quote: 'Manage AI 1: Decide whether to use AI systems based on the nature of the task.',
+    note: 'Supports Adaptive Thinking: matching paper, conversation, or digital tools to the cognitive demand.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+  'oecd-refusal': {
+    type: 'oecd',
+    source: 'EC & OECD AILit Framework (June 2026)',
+    title: 'Deciding When Not to Use a Tool',
+    quote: 'Learners develop the capacity to decide not only how to use AI, but when not to use it, recognising that refusal or limitation can be a responsible and informed choice.',
+    note: 'Protects time for unaided thinking and Self-Direction.',
+    url: 'https://ailiteracyframework.org/blog/empowering-learners-for-the-age-of-ai-literacy-framework/'
+  },
+  'oecd-relationships': {
+    type: 'oecd',
+    source: 'EC & OECD AILit Framework (June 2026)',
+    title: 'Human Judgment, Care, and Relationships',
+    quote: 'Across domains, competences reinforce that AI systems are not human and cannot replace human judgment, care, or relationships.',
+    note: 'Grounds Digital Citizenship and Nido\'s commitment to face-to-face community.',
+    url: 'https://ailiteracyframework.org/blog/empowering-learners-for-the-age-of-ai-literacy-framework/'
+  },
+  'oecd-shape-1': {
+    type: 'oecd',
+    source: 'OECD AILit · Shape 1',
+    title: 'Investigate System Design and Limitations',
+    quote: 'Shape AI 1: Investigate how an AI system (Technology) is intended to work, whom it is designed for and what its limitations are.',
+    note: 'Core to Strand 4 in Option 1 and Shape in Option 2: moving from passive user to informed designer and systems thinker.',
+    url: 'https://ailiteracyframework.org/frameworks/'
+  },
+
+  /* DigComp 3.0 */
+  'dc-overview': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 (Nov 2025)',
+    title: 'Technology-Neutral Digital Competence (5 Areas, 21 Competences)',
+    quote: 'In DigComp 3.0, AI is framed as one digital technology among a range of digital technologies, while keeping the focus on the digital competences themselves.',
+    note: 'Provides durable competences across Information, Communication, Creation, Safety, and Problem Solving.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+  'dc-levels': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 · Proficiency Levels',
+    title: 'Autonomy Progression (Basic to Advanced)',
+    quote: 'Basic: remember and implement simple tasks with guidance as needed. Intermediate: identify and implement well-defined tasks autonomously. Advanced: assess and apply solutions to complex tasks autonomously, guiding others as required.',
+    note: 'Anchors the five division headers across EYS to HS.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+  'dc-1-2': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 · Competence 1.2',
+    title: 'Evaluating Information and Generation Processes',
+    quote: 'To assess and compare the credibility and reliability of sources of information and content in digital environments, and the processes used to generate them.',
+    note: 'Bridges traditional media literacy and auditing AI or search generation pipelines.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+  'dc-1-3': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 · Competence 1.3',
+    title: 'Managing Information and Structured Data',
+    quote: 'To organise, store and retrieve information and data in digital environments. To collect, process and analyse information and data in structured digital environments.',
+    note: 'Directly supports file organization, spreadsheets, and structured data analysis in Tools & Workflows.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+  'dc-2-comm': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 · Area 2 (2.1-2.6)',
+    title: 'Communication, Collaboration, Rights & Identity',
+    quote: 'To interact, share, communicate and collaborate in digital environments while being aware of cultural, generational and other diversity. To manage one\'s digital presence, identity and reputation.',
+    note: 'Core anchor for Digital Citizenship and global collaboration.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+  'dc-3-1': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 · Area 3 (3.1-3.3)',
+    title: 'Digital Content Creation, Remixing & Copyright',
+    quote: 'To create and edit digital content in different formats, to express oneself through digital means, and to respect copyright and licences.',
+    note: 'Supports moving fluidly across media (diagrams, tables, presentations, videos) with honest attribution.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+  'dc-3-4': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 · Competence 3.4',
+    title: 'Computational Thinking and Programming',
+    quote: 'To understand and implement steps to analyse a problem, recognise sub-problems, and plan and develop a sequence of instructions for a computing system to solve a given problem.',
+    note: 'Closes the Computational Thinking gap by grounding decomposition, logic, and automation across EYS to HS.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+  'dc-4-2': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 · Competence 4.2',
+    title: 'Protecting Personal Data and Privacy',
+    quote: 'To evaluate and manage privacy risks and protect personal data and privacy in digital environments, and to exercise one\'s rights responsibly.',
+    note: 'Connects Ethical Use & Action with concrete Security Hygiene habits.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+  'dc-4-3': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 · Competence 4.3',
+    title: 'Health, Wellbeing & Social Inclusion',
+    quote: 'To support physical, mental and social wellbeing of oneself and others, and to be aware of the benefits and risks of digital technologies for wellbeing and social inclusion.',
+    note: 'Connects screen balance, UDL accessibility, and healthy peer relationships.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+  'dc-4-4': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 · Competence 4.4',
+    title: 'Protecting the Environment',
+    quote: 'To be aware of the environmental impact of digital technologies and their use, to take action to reduce such impact, and to use digital technologies to support sustainability.',
+    note: 'Anchors environmental trade-offs and sustainable changemaking.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+  'dc-5-prob': {
+    type: 'digcomp',
+    source: 'EU DigComp 3.0 · Area 5 (5.1-5.4)',
+    title: 'Solving Technical Problems & Adapting Tools',
+    quote: 'To identify technical problems when operating digital devices and solve them, and to identify needs and adapt digital technologies to meet them.',
+    note: 'Covers troubleshooting, accessibility customization, and choosing the right tool for a problem.',
+    url: 'https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en'
+  },
+
+  /* Harvard Compass */
+  'harvard-loop': {
+    type: 'harvard',
+    source: 'Harvard HGSE Compass Collaborative (2026)',
+    title: 'The Human Loop',
+    path: 'Source: compass.gse.harvard.edu/about/',
+    quote: 'If the human is in the loop, the loop belongs to something else, and the person is a checkpoint inside it. Keep the loop human, then work out where AI fits inside it in a way that supports human flourishing.',
+    note: 'Direct anchor for our vision note: keeping humans at the center.',
+    url: 'https://compass.gse.harvard.edu/about/'
+  },
+  'harvard-commitments': {
+    type: 'harvard',
+    source: 'Harvard HGSE Compass Collaborative (2026)',
+    title: 'Developmental Design & Productive Struggle',
+    path: 'Source: compass.gse.harvard.edu/about/',
+    quote: 'Learning happens through productive struggle, curiosity, human relationships, and cognitive effort. A five-year-old, a fifteen-year-old, and a fifty-year-old are growing in different ways, and tools should treat them that way.',
+    note: 'Defines the Help vs. Practice boundary at every division.',
+    url: 'https://compass.gse.harvard.edu/about/'
+  },
+  'harvard-eys-3-5': {
+    type: 'harvard',
+    source: 'Harvard Compass · Ages 3 to 5',
+    title: 'Pretend Play & Adult-First Use',
+    path: 'Explorer: Early Childhood Educator | Age: 3-5 | Creativity',
+    quote: 'At ages 3 to 5, creativity lives in open-ended pretend play. Tools that script play leave children reacting rather than inventing, and tools that over-polish a child\'s effort can make their own effort feel inadequate.',
+    note: 'Keeps Early Years centered on physical materials, voice recording, and adult-guided exploration.',
+    url: 'https://compass.gse.harvard.edu/explore/'
+  },
+  'harvard-les-6-8': {
+    type: 'harvard',
+    source: 'Harvard Compass · Ages 6 to 8',
+    title: 'Foundational Literacy, Numeracy & Social Cues',
+    path: 'Explorer: K-12 Teacher | Age: 6-8 | Language & Social Understanding',
+    quote: 'Ages 6 to 8 are a critical window for building decoding, handwriting, basic numeracy, and reading peer social cues in person. Tools help most when they widen access without bypassing slow practice.',
+    note: 'Tools enter for UDL access and guided routines while foundational skills stay human-practiced.',
+    url: 'https://compass.gse.harvard.edu/explore/'
+  },
+  'harvard-ues-9-11': {
+    type: 'harvard',
+    source: 'Harvard Compass · Ages 9 to 11',
+    title: 'Reasoning, Metacognition & Feeling Confusion',
+    path: 'Explorer: K-12 Teacher | Age: 9-11 | Reasoning & Metacognition',
+    quote: 'A tool answering a child\'s question instantly can stop them from noticing what they do not understand, and writing an argument for them removes practice judging whether evidence supports a claim.',
+    note: 'Guides UES Critical Consumers and early AI boundaries.',
+    url: 'https://compass.gse.harvard.edu/explore/'
+  },
+  'harvard-ms-12-14': {
+    type: 'harvard',
+    source: 'Harvard Compass · Ages 12 to 14',
+    title: 'Agency, Self-Efficacy & Guarding Against Flattery',
+    path: 'Explorer: K-12 Teacher | Age: 12-14 | Agency & Motivation',
+    quote: 'When a tool writes the work, the teenager never learns whether they could have done it. Compass recommends attempting tasks before any tool output, guarding against sycophantic praise, and offering real student choice.',
+    note: 'Grounds MS unaided first drafts and critical reflection on chatbots vs. human friendships.',
+    url: 'https://compass.gse.harvard.edu/explore/'
+  },
+  'harvard-hs-15-17': {
+    type: 'harvard',
+    source: 'Harvard Compass · Ages 15 to 17',
+    title: 'Independent Judgment & Accountable Toolchains',
+    path: 'Explorer: K-12 Teacher or Student | Age: 15-17 | Agency & Reasoning',
+    quote: 'Older adolescents are forming independent judgment, academic voice, and civic purpose. Tools augment analysis or prototyping while students retain cognitive effort, verify outputs against evidence, and own their decisions.',
+    note: 'Supports full HS toolchains paired with verification and ethical accountability.',
+    url: 'https://compass.gse.harvard.edu/explore/'
+  },
+
+  /* Chilean Context */
+  'mineduc-overview': {
+    type: 'chile',
+    source: 'MINEDUC Currículum Nacional (Chile)',
+    title: 'TIC Strand, Lengua y Literatura & Educación Ciudadana',
+    quote: 'Chile\'s national curriculum gives students a grade-by-grade TIC sequence in Tecnología from 1° to 6° básico, followed by applied design, media analysis, and civic education from 7° básico to 4° medio.',
+    note: 'Complementary local anchor showing how Nido covers and extends national expectations (including AI verification).',
+    url: 'https://www.curriculumnacional.cl/'
+  },
+  'mineduc-1-2': {
+    type: 'chile',
+    source: 'MINEDUC Chile · 1°–2° básico',
+    title: 'TE01 OA 05-06, TE02 OA 05-07, TE01 OAA E',
+    quote: 'Use drawing and educational software. In 2°, create, edit, and save documents and find information online with teacher guidance. Safe internet use and respect for copyright appear from 1°.',
+    note: 'Aligns directly with LES file management, guided search, and early attribution.',
+    url: 'https://www.curriculumnacional.cl/'
+  },
+  'mineduc-3-4': {
+    type: 'chile',
+    source: 'MINEDUC Chile · 3°–4° básico',
+    title: 'TE03 OA 05-07 & TE04 OA 05-07',
+    quote: '3° básico: make presentations, format documents, and search safely. 4° básico: use spreadsheets to organize data and make simple graphs, with an explicit expectation to evaluate information.',
+    note: 'Provides concrete anchor points for UES spreadsheets and source evaluation.',
+    url: 'https://www.curriculumnacional.cl/'
+  },
+  'mineduc-5-6': {
+    type: 'chile',
+    source: 'MINEDUC Chile · 5°–6° básico',
+    title: 'TE05 & TE06 OA 05-07',
+    quote: 'Use presentations and spreadsheets to communicate research findings. Share information online with attention to privacy (5°) and publish online considering platform rules (6°).',
+    note: 'Nido extends this progression by adding verification of AI-generated claims against original sources.',
+    url: 'https://www.curriculumnacional.cl/'
+  },
+  'mineduc-7-2m': {
+    type: 'chile',
+    source: 'MINEDUC Chile · 7° básico–2° medio',
+    title: 'TE07-TE2M OA 02 & 04, LE07 OA 09, LE08 OA 10',
+    quote: 'Design solutions, document projects, communicate ethically, and use collaborative tools to publish. Lengua y Literatura analyzes media and social media for purpose, fact versus opinion, and bias.',
+    note: 'Aligns with MS/early HS media bias audits, collaborative workflows, and design documentation.',
+    url: 'https://www.curriculumnacional.cl/'
+  },
+  'mineduc-3m-4m': {
+    type: 'chile',
+    source: 'MINEDUC Chile · 3°–4° medio',
+    title: 'FG-LELI-3M-OAC-04 & FG-ECIU-4M-OAC-06',
+    quote: '3° medio examines evidence quality in online posts/memes and harassment/discrimination; 4° medio Educación Ciudadana evaluates how media and information technologies affect democratic participation and privacy.',
+    note: 'Aligns with HS system audits, digital rights, and civic accountability.',
+    url: 'https://www.curriculumnacional.cl/'
+  },
+  'band-ecology': {
+    type: 'chile',
+    source: 'Centro BAND (Chile)',
+    title: 'Ecological Model & Reciprocal Relationship',
+    quote: 'Children and adolescents develop within multiple, interconnected environments (family, school, peers, communities, institutions). The relationship between children and digital technologies is dynamic and reciprocal.',
+    note: 'Directly supports our meeting vision: classrooms do not just have four walls, and individual/technology relationships are interrelated.',
+    url: 'https://centroband.cl/investigacion/'
+  },
+  'cepal-home': {
+    type: 'chile',
+    source: 'CEPAL',
+    title: 'Home as Primary Access Point & Equity',
+    quote: 'Schools play a secondary role as places of Internet access, with the home remaining the main point of connection. Since support depends heavily on households\' cultural and digital capital, the risk of inequalities worsening is heightened.',
+    note: 'Highlights why systematic school instruction and family partnership matter for equity.',
+    url: 'https://repositorio.cepal.org/server/api/core/bitstreams/a2e077c2-8fec-4ecb-bfea-614f22c09d87/content'
+  },
+  'gonzalo-dc': {
+    type: 'chile',
+    source: 'Nido Local Reference (Gonzalo)',
+    title: 'Three Pillars of Digital Citizenship',
+    quote: '1) Alfabetización Digital (safe, responsible use of educational tools); 2) Ciberciudadanía (ethical, responsible online behavior); 3) Colaboración y Comunicación Digital (effective EdTech collaboration).',
+    note: 'Maps cleanly across Digital Citizenship, Ethical Use, and Tools & Workflows.',
+    url: ''
+  },
+
+  /* Global Benchmarks & ISTE 2016 */
+  'iste-overview': {
+    type: 'global',
+    source: 'ISTE Standards for Students (2016)',
+    title: 'Age Band Articulations (Ages 4 to 14)',
+    quote: 'The incorporation of technology into learning does not necessarily mean that the technology will be used in a way to promote learning.',
+    note: 'Helpful for autonomy scaffolding (ages 4-7, 8-11, 12-14) and Computational Thinking; updated here with 2025-2026 AI, sustainability, and High School expectations.',
+    url: 'https://iste.org/standards/students'
+  },
+  'iste-1': {
+    type: 'global',
+    source: 'ISTE 2016 · 1. Empowered Learner',
+    title: 'Tool Selection, Feedback & Transfer (1.a-1.d)',
+    quote: 'Students transfer their knowledge and skills to learn how to use new technologies (1.d), customize learning environments (1.b), and seek feedback from people and digital tools (1.c).',
+    note: 'Supports platform-agnostic tool transfer in Tools & Workflows and Self-Direction.',
+    url: 'https://iste.org/standards/students'
+  },
+  'iste-2': {
+    type: 'global',
+    source: 'ISTE 2016 · 2. Digital Citizen',
+    title: 'Identity, Behavior, IP & Data Privacy (2.a-2.d)',
+    quote: 'Students manage digital identities and reputations (2.a), advocate for safe, legal, ethical habits (2.b), respect intellectual property (2.c), and understand personal data privacy and security terms like encryption and HTTPS (2.d).',
+    note: 'Provides concrete middle school security vocabulary alongside DigComp 4.2.',
+    url: 'https://iste.org/standards/students'
+  },
+  'iste-3': {
+    type: 'global',
+    source: 'ISTE 2016 · 3. Knowledge Constructor',
+    title: 'Research, Source Evaluation & Curation (3.a-3.d)',
+    quote: 'Students evaluate resources for accuracy, perspective, credibility and relevance (3.b) and organize assets into collections for a wide range of projects and purposes (3.c).',
+    note: 'Reinforces Critical Consumers and structured resource organization.',
+    url: 'https://iste.org/standards/students'
+  },
+  'iste-4': {
+    type: 'global',
+    source: 'ISTE 2016 · 4. Innovative Designer',
+    title: 'Design Process, Trade-Offs & Perseverance (4.a-4.d)',
+    quote: 'Students engage in a cyclical design process to develop, test and revise prototypes (4.c), identify constraints and trade-offs (4.b), and persevere with open-ended ambiguity (4.d).',
+    note: 'Core anchor for Strand 4 (Design & Computational Thinking) and Perseverance.',
+    url: 'https://iste.org/standards/students'
+  },
+  'iste-5': {
+    type: 'global',
+    source: 'ISTE 2016 · 5. Computational Thinker',
+    title: 'Decomposition, Data Modeling & Automation (5.a-5.d)',
+    quote: 'Students break problems into component parts (5.c), collect and represent data to solve problems (5.b), and understand how automation works using algorithmic thinking to design solutions (5.d).',
+    note: 'Directly fills the Computational Thinking gap across EYS through HS alongside DigComp 3.4.',
+    url: 'https://iste.org/standards/students'
+  },
+  'iste-6': {
+    type: 'global',
+    source: 'ISTE 2016 · 6. Creative Communicator',
+    title: 'Multimodal Expression & Audience (6.a-6.d)',
+    quote: 'Students communicate complex ideas clearly using various digital tools textually, visually, and graphically (6.c), create or responsibly remix works (6.b), and publish for specific audiences (6.d).',
+    note: 'Aligns with our student look-for: moving comfortably between diagrams, tables, presentations, and videos.',
+    url: 'https://iste.org/standards/students'
+  },
+  'iste-7': {
+    type: 'global',
+    source: 'ISTE 2016 · 7. Global Collaborator',
+    title: 'Diverse Perspectives & Team Roles (7.a-7.d)',
+    quote: 'Students use collaborative technologies to connect with peers, experts, and community members from different cultures (7.a-7.b) and examine local and global issues (7.d).',
+    note: 'Connects to our student look-for: connecting with people around the world on shared interests.',
+    url: 'https://iste.org/standards/students'
+  },
+  'ac-overview': {
+    type: 'global',
+    source: 'Australian Curriculum (ACARA)',
+    title: 'Digital Literacy General Capability',
+    quote: 'Developing digital literacy means ensuring students have the skills to select the right digital tools to make and create content, investigate data and ideas, solve problems, work collaboratively, and protect safety and wellbeing.',
+    note: 'Reinforces tool selection, safety/wellbeing, critical evaluation, creation, and adaptability.',
+    url: 'https://v9.australiancurriculum.edu.au/'
+  },
+  'unesco-human': {
+    type: 'global',
+    source: 'UNESCO',
+    title: 'Human-Centred Innovation & Rights',
+    quote: 'Human-centred innovation in the use of technologies for education will help ensure equitable and inclusive quality education. Technology should be designed to serve people in accordance with internationally agreed human rights.',
+    note: 'Grounds equity, inclusion, and human rights inside Ethical Use & Action.',
+    url: 'https://www.unesco.org/en/digital-education'
+  },
+  'icdl-overview': {
+    type: 'global',
+    source: 'ICDL',
+    title: 'Connected Classrooms & Credible Information',
+    quote: 'Classrooms are no longer confined to four walls; they are global, connected, and interactive. Students must be adept at evaluating credibility and using digital literacy to foster an innovative mindset.',
+    note: 'Echoes Nido\'s vision notes on classrooms beyond four walls and creative problem solving.',
+    url: 'https://icdl.org/'
+  }
+};
+
+const DIVS = [
+  { id: 'eys', label: 'EYS · Ages 3-5', level: 'Emerging Basic', devCite: 'harvard-eys-3-5',
+    dev: 'Children learn through pretend play, physical materials, and spoken conversation. Tools stay simple, concrete, and adult-guided.' },
+  { id: 'les', label: 'LES · Ages 6-8', level: 'Basic (guided)', devCite: 'harvard-les-6-8',
+    dev: 'Students build foundational reading, writing, numeracy, and social cues. Tools widen access (UDL) while core skills stay human-practiced.' },
+  { id: 'ues', label: 'UES · Ages 9-11', level: 'Intermediate', devCite: 'harvard-ues-9-11',
+    dev: 'Students run well-defined tasks autonomously, verify sources themselves, and learn to notice confusion before turning to instant answers.' },
+  { id: 'ms',  label: 'MS · Ages 12-14', level: 'Upper Intermediate', devCite: 'harvard-ms-12-14',
+    dev: 'Early adolescents form academic identity and peer belonging. Attempting work before tool output builds genuine confidence and voice.' },
+  { id: 'hs',  label: 'HS · Ages 15-17', level: 'Advanced', devCite: 'harvard-hs-15-17',
+    dev: 'Students apply complex toolchains autonomously, adapt across contexts, verify evidence, and own ethical and ecological trade-offs.' }
+];
+
+const BOUNDARIES = [
+  { helps: 'A teacher records a child explaining a block build, plays a story in another language, or shares a photo home.',
+    protects: 'Open-ended pretend play, handling physical materials, eye contact, and spoken peer interaction.',
+    example: 'After building a block bridge, a four-year-old records a short voice note explaining why the second version held more weight.' },
+  { helps: 'Translation, audio, and speech-to-text widen access so every student can join class discussions and express ideas.',
+    protects: 'Decoding, handwriting, composing original sentences, mental math, and reading social cues in person.',
+    example: 'A second grader uses a translation tool to understand a partner\'s science question, then draws and records their own plant-growth explanation.' },
+  { helps: 'Spreadsheets and shared docs offload routine sorting and formatting so students can inspect patterns and compare viewpoints.',
+    protects: 'Building an argument in their own words, feeling confusion while checking sources, and resolving conflicts face to face.',
+    example: 'Fifth graders log cafeteria waste in a shared spreadsheet, chart two weeks of patterns, and test clearer sorting signs with younger students.' },
+  { helps: 'Offloading repetitive calculations, customizing accessibility, or testing counterarguments after drafting independently.',
+    protects: 'Sustained reading stamina, original writing voice, trying hard problems unaided, and real peer friendships.',
+    example: 'Seventh graders write a humanities position on paper first, then compare how a search engine and an AI summary frame contrasting primary sources.' },
+  { helps: 'Full analytical, coding, media, and AI toolchains when students justify tool fit, verify claims, and keep authorship clear.',
+    protects: 'Independent synthesis from evidence, honest authorship, civic accountability, and asking whether tech should be used at all.',
+    example: 'High school designers build a sensor prototype for a local partner, log three failed tests, and evaluate battery lifecycle and maintenance costs.' }
+];
+
+/* OPTION 1: 4-STRAND WHITEBOARD MODEL */
+const OPT1_STRANDS = [
+  {
+    key: 'citizenship',
+    title: '1. Digital Citizenship: How We Interact',
+    tone: 'navy',
+    desc: 'Social norms, inclusive belonging, respectful global connection, digital identity, and healthy screen habits across home, school, and online spaces.',
+    goals: 'Connectors · Collaboration, Empathy, Reflection',
+    cells: [
+      { focus: 'Turn-taking, balance & trusted adults',
+        text: 'Take turns with shared classroom tools, notice when to pause screens for play, and ask a trusted adult when something online feels confusing.',
+        cites: ['dc-4-3', 'oecd-relationships', 'harvard-eys-3-5'] },
+      { focus: 'Kind interaction & widening dialogue',
+        text: 'Remember real people sit behind every message, use audio or translation tools so classmates can join in, and put devices down during conversation.',
+        cites: ['dc-2-comm', 'dc-4-3', 'gonzalo-dc', 'iste-2'] },
+      { focus: 'Collaborative norms & wellbeing habits',
+        text: 'Co-author respectfully in shared workspaces, stand up against exclusion, connect with peers across cultures, and notice how screens affect focus and sleep.',
+        cites: ['dc-2-comm', 'dc-4-3', 'band-ecology', 'iste-7'] },
+      { focus: 'Digital identity & human vs. AI relationships',
+        text: 'Manage digital presence and reputation across platforms, collaborate across cultural contexts, and distinguish real friendships from overly agreeable chatbots.',
+        cites: ['dc-2-comm', 'oecd-relationships', 'harvard-ms-12-14', 'iste-2'] },
+      { focus: 'Global collaboration & sustainable wellbeing',
+        text: 'Lead accessible collaborations with local and global partners, model constructive civic dialogue online, and maintain personal systems for attention and wellbeing.',
+        cites: ['dc-2-comm', 'dc-4-3', 'band-ecology', 'icdl-overview'] }
+    ]
+  },
+  {
+    key: 'consumers',
+    title: '2. Critical Consumers: Info, Data & Media',
+    tone: 'navy',
+    desc: 'Divergent and convergent inquiry, evaluating source credibility, interpreting data, and inspecting how search rankings, feeds, and AI systems generate outputs.',
+    goals: 'Inquirers & Thinkers · Investigation, Curiosity',
+    cells: [
+      { focus: 'Curated media & noticing tools',
+        text: 'Explore teacher-curated pictures, books, and audio. Notice what everyday tools in the room help our hands, eyes, and ears observe.',
+        cites: ['oecd-engage-1', 'iste-3', 'harvard-eys-3-5'] },
+      { focus: 'Guided search & fact vs. opinion',
+        text: 'Form simple search questions with a teacher, adjust keywords, distinguish facts from opinions, and ask how everyday classroom tools produce results.',
+        cites: ['dc-1-2', 'oecd-engage-2', 'mineduc-1-2', 'mineduc-3-4'] },
+      { focus: 'Source credibility, feeds & data patterns',
+        text: 'Compare source reliability and author intent independently, examine how click-based feeds or simple AI inputs shape results, and look for patterns in data tables.',
+        cites: ['dc-1-2', 'oecd-engage-3', 'oecd-engage-4', 'mineduc-3-4'] },
+      { focus: 'Bias, metadata & cross-checking AI',
+        text: 'Inspect metadata, social media purpose, and filter bubbles; explain how feeds or AI amplify societal bias; verify automated summaries against primary evidence.',
+        cites: ['dc-1-2', 'oecd-engage-6', 'mineduc-7-2m', 'iste-3'] },
+      { focus: 'Auditing complex systems & evidence',
+        text: 'Conduct multi-source inquiry across specialized databases, analyze multivariate data, and audit AI claims, training assumptions, and online media quality.',
+        cites: ['dc-1-2', 'dc-1-3', 'oecd-engage-6', 'mineduc-3m-4m'] }
+    ]
+  },
+  {
+    key: 'ethics',
+    title: '3. Ethical Use & Action: AI, Software & Data',
+    tone: 'warm',
+    desc: 'Privacy and security, honest authorship and copyright, deciding when not to use a tool, weighing four-dimensional trade-offs, and using tech for changemaking.',
+    goals: 'Changemakers · Advocacy, Integrity, Self-Direction',
+    cells: [
+      { focus: 'Asking permission & caring for tools',
+        text: 'Ask a trusted adult before using a device or sharing a photo, care for shared classroom tools, and recognize that other people make the books and videos we enjoy.',
+        cites: ['dc-4-2', 'harvard-eys-3-5', 'iste-2'] },
+      { focus: 'Private info, credit & safety rules',
+        text: 'Keep passwords and personal details private, follow online safety rules, credit human creators when borrowing words or images, and recognize when paper is better.',
+        cites: ['dc-4-2', 'oecd-create-4', 'mineduc-1-2', 'oecd-refusal'] },
+      { focus: 'Privacy choices, licences & device impact',
+        text: 'Decide what to share vs. keep private, check copyright and open licences, spot manipulative design tricks, and examine device energy use and e-waste.',
+        cites: ['dc-4-2', 'dc-4-4', 'mineduc-5-6', 'oecd-engage-5'] },
+      { focus: 'Account security, refusal & civic advocacy',
+        text: 'Protect accounts with strong security, choose deliberately when to refuse a tool or AI, disclose how tools assisted work, and advocate for accessibility and sustainability.',
+        cites: ['dc-4-2', 'dc-4-4', 'oecd-refusal', 'oecd-manage-1'] },
+      { focus: 'Digital rights, democracy & trade-offs',
+        text: 'Assert data privacy and intellectual property rights, evaluate how media and AI affect democracy, and weigh social, environmental, economic, and cognitive trade-offs openly.',
+        cites: ['oecd-engage-7', 'dc-4-4', 'mineduc-3m-4m', 'unesco-human'] }
+    ]
+  },
+  {
+    key: 'ct',
+    title: '4. Creating, Designing & Computational Thinking',
+    tone: 'sage',
+    desc: 'The unpacked OECD Create and Shape core paired with Computational Thinking: decomposing problems, recognizing patterns, modeling with algorithms, prototyping, and investigating how systems are designed.',
+    goals: 'Designers & Thinkers · Creative Problem-Solving, Adaptive Thinking, Perseverance',
+    cells: [
+      { focus: 'Sequencing, patterns & trying again',
+        text: 'Express original ideas through building, drawing, or voice. Put step-by-step instructions in order during play, sort objects by pattern, and try a new build when the first falls.',
+        cites: ['oecd-create-1', 'dc-3-4', 'iste-5', 'iste-4'] },
+      { focus: 'Breaking tasks into steps & peer testing',
+        text: 'Combine words, images, and audio to show learning. Break simple tasks into ordered instructions for a computing system, recognize repeatable steps, and revise after peer testing.',
+        cites: ['dc-3-4', 'dc-3-1', 'iste-5', 'iste-4'] },
+      { focus: 'Decomposition, logic & iterative prototypes',
+        text: 'Break school problems into sub-problems and build structured programs using loops, conditions, and variables. Prototype solutions across media or code and investigate what a tool was designed to do.',
+        cites: ['dc-3-4', 'oecd-create-2', 'oecd-shape-1', 'iste-5'] },
+      { focus: 'Modular systems, abstraction & feedback loops',
+        text: 'Design modular code, data models, and multimodal works. Understand how automation works, log failed iterations openly, and use tools selectively after drafting to test counterarguments.',
+        cites: ['dc-3-4', 'oecd-create-3', 'oecd-shape-1', 'iste-5'] },
+      { focus: 'End-to-end engineering & shaping systems',
+        text: 'Architect end-to-end software, physical computing, or data-driven prototypes with real community partners. Evaluate system limitations and integrate APIs or AI transparently with human judgment.',
+        cites: ['dc-3-4', 'dc-5-prob', 'oecd-create-2', 'oecd-shape-1'] }
+    ]
+  }
+];
+
+/* OPTION 2: GENERALIZED OECD ALL-TECH MODEL */
+const OPT2_STRANDS = [
+  {
+    key: 'engage',
+    title: 'Engage with Technology',
+    tone: 'navy',
+    desc: 'Investigating information, data, media, and how systems work (generalizing OECD Engage across all tools while naming AI-specific risks).',
+    goals: 'Inquirers & Thinkers · Investigation, Curiosity',
+    cells: [
+      { focus: 'Noticing everyday tools & curated media',
+        text: 'Explore curated pictures, books, and audio with a teacher. Talk about what everyday tools help our hands, eyes, and ears do.',
+        aiNote: 'AI nuance: Clarify that talking toys or voice assistants are machines following code, not people.',
+        cites: ['oecd-engage-1', 'harvard-eys-3-5'] },
+      { focus: 'Guided search & how tools work',
+        text: 'Search with teacher guidance, compare facts and opinions, and describe in simple terms how classroom tools take inputs and produce outputs.',
+        aiNote: 'AI nuance: Notice that automated suggestions or translations can make mistakes and need human checking.',
+        cites: ['oecd-engage-2', 'dc-1-2', 'mineduc-1-2'] },
+      { focus: 'Evaluating sources, feeds & data tables',
+        text: 'Refine searches independently, evaluate source credibility, organize data in tables, and examine how recommendation feeds shape what we see.',
+        aiNote: 'AI nuance: Check AI-generated claims against original sources instead of accepting instant answers.',
+        cites: ['oecd-engage-3', 'oecd-engage-4', 'mineduc-3-4'] },
+      { focus: 'Bias, metadata & algorithmic feeds',
+        text: 'Inspect metadata, social media intent, and societal bias in search rankings and automated summaries against primary evidence.',
+        aiNote: 'AI nuance: Explain how training data and probabilistic outputs can fabricate citations or amplify stereotypes.',
+        cites: ['oecd-engage-6', 'dc-1-2', 'mineduc-7-2m'] },
+      { focus: 'System audits, datasets & ethics',
+        text: 'Synthesize multivariate datasets and audit institutional technologies against evidence, human rights, privacy law, and democratic values.',
+        aiNote: 'AI nuance: Evaluate model limitations, opacity, and alignment with human values before trusting outputs.',
+        cites: ['oecd-engage-7', 'dc-1-3', 'mineduc-3m-4m'] }
+    ]
+  },
+  {
+    key: 'create',
+    title: 'Create with Technology (including Computational Thinking)',
+    tone: 'sage',
+    desc: 'Expressing ideas across media, decomposing problems into code, prototyping iteratively, and honoring authorship.',
+    goals: 'Designers & Thinkers · Creative Problem-Solving, Perseverance',
+    cells: [
+      { focus: 'Original expression & ordered sequences',
+        text: 'Share ideas through building, drawing, and voice recording. Sequence simple instructions during play to solve a concrete task.',
+        aiNote: 'AI nuance: Keep creation human-made so tools do not over-polish or replace a child\'s own effort.',
+        cites: ['oecd-create-1', 'dc-3-4', 'harvard-eys-3-5'] },
+      { focus: 'Multimodal work, credit & simple programs',
+        text: 'Move across text, drawings, and audio (UDL), credit borrowed work, and plan step-by-step instructions for simple computing tasks.',
+        aiNote: 'AI nuance: Distinguish original student work from generated images or text.',
+        cites: ['oecd-create-1', 'oecd-create-4', 'dc-3-4', 'iste-6'] },
+      { focus: 'Decomposition, licences & prototypes',
+        text: 'Combine media while checking licences, decompose problems into sub-problems, and build programs using loops, conditions, and variables.',
+        aiNote: 'AI nuance: Use tools to brainstorm perspectives only after generating your own initial ideas.',
+        cites: ['oecd-create-2', 'dc-3-4', 'iste-5'] },
+      { focus: 'Modular builds, voice & feedback loops',
+        text: 'Create modular code, data visuals, and multimodal publications. Draft independently first, then elicit targeted feedback while preserving your own voice.',
+        aiNote: 'AI nuance: Direct AI to critique logic or generate practice questions rather than writing the draft.',
+        cites: ['oecd-create-3', 'dc-3-4', 'harvard-ms-12-14'] },
+      { focus: 'Complex toolchains & transparent authorship',
+        text: 'Engineer end-to-end software, media, or research syntheses using APIs and professional workflows with unmistakable intellectual property and authorship.',
+        aiNote: 'AI nuance: Document exact AI contributions, test generated code rigorously, and retain final judgment.',
+        cites: ['oecd-create-2', 'oecd-create-4', 'dc-3-4', 'harvard-hs-15-17'] }
+    ]
+  },
+  {
+    key: 'manage',
+    title: 'Manage Technology',
+    tone: 'warm',
+    desc: 'Digital citizenship, collaborative norms, privacy and security, wellbeing, and deciding when not to use a tool.',
+    goals: 'Connectors · Collaboration, Empathy, Self-Direction',
+    cells: [
+      { focus: 'Shared tools, balance & asking adults',
+        text: 'Take turns with shared tools, pause screens for play, and check with a trusted adult before using a device.',
+        aiNote: 'AI nuance: Adults mediate all tool choices so young children stay grounded in human play.',
+        cites: ['dc-4-3', 'oecd-relationships', 'harvard-eys-3-5'] },
+      { focus: 'Privacy basics, inclusion & task fit',
+        text: 'Protect passwords and personal data, collaborate kindly using UDL supports, and notice when a screen pulls attention from classmates.',
+        aiNote: 'AI nuance: Never share full names, photos, or private family details with online or AI tools.',
+        cites: ['dc-4-2', 'dc-2-comm', 'oecd-refusal'] },
+      { focus: 'Collaborative workspaces, risks & habits',
+        text: 'Manage privacy settings, spot phishing or persuasive tricks, collaborate respectfully across groups, and reflect on focus and sleep.',
+        aiNote: 'AI nuance: Decide when unaided thinking is better than asking an instant-answer tool.',
+        cites: ['dc-2-comm', 'dc-4-2', 'oecd-manage-1', 'mineduc-5-6'] },
+      { focus: 'Digital identity, security & refusal',
+        text: 'Protect accounts with strong security, manage online reputation, and choose deliberately when to refuse a tool for a given thinking task.',
+        aiNote: 'AI nuance: Guard against chatbot flattery and recognize what genuine human friendships provide.',
+        cites: ['dc-4-2', 'oecd-refusal', 'harvard-ms-12-14', 'iste-2'] },
+      { focus: 'Autonomous wellbeing & global leadership',
+        text: 'Design personal systems for focus and mental health, lead inclusive global collaborations, and safeguard shared data and rights.',
+        aiNote: 'AI nuance: Audit personal reliance on AI so efficiency frees time for deeper human connection.',
+        cites: ['dc-2-comm', 'dc-4-3', 'band-ecology', 'oecd-manage-1'] }
+    ]
+  },
+  {
+    key: 'shape',
+    title: 'Shape Technology',
+    tone: 'warm',
+    desc: 'Understanding whom tools are designed for, troubleshooting and adapting systems, computational problem solving, and weighing sustainability and civic trade-offs.',
+    goals: 'Changemakers & Designers · Advocacy, Adaptive Thinking',
+    cells: [
+      { focus: 'Testing ideas & trying again',
+        text: 'Notice when a physical build or simple tool is not working, ask for help with basic glitches, and try a new approach.',
+        aiNote: 'AI nuance: Build comfort with messy trial and error before expecting polished outputs.',
+        cites: ['dc-5-prob', 'iste-4', 'harvard-eys-3-5'] },
+      { focus: 'Troubleshooting & accessibility tweaks',
+        text: 'Solve routine tool hiccups (restarting, adjusting text size or audio) and improve a creation after a classmate tests it.',
+        aiNote: 'AI nuance: Ask who built a tool and how it helps different learners participate.',
+        cites: ['dc-5-prob', 'oecd-shape-1', 'iste-4'] },
+      { focus: 'Adapting tools, systems & device impact',
+        text: 'Diagnose everyday glitches, prototype solutions to school problems through user testing, and examine device lifecycles and e-waste.',
+        aiNote: 'AI nuance: Compare the energy and water footprint of everyday digital and AI tasks.',
+        cites: ['dc-5-prob', 'dc-4-4', 'oecd-engage-5', 'oecd-shape-1'] },
+      { focus: 'User-centered design & civic voice',
+        text: 'Test designs with affected community members, keep a visible log of failed iterations, and advocate for accessibility and sustainability.',
+        aiNote: 'AI nuance: Investigate whom an algorithmic system serves well and whom it overlooks.',
+        cites: ['oecd-shape-1', 'dc-5-prob', 'dc-4-4', 'iste-4'] },
+      { focus: 'Community impact & four-dimensional trade-offs',
+        text: 'Co-design solutions with school or local partners, weighing social, environmental, economic, and cognitive trade-offs openly.',
+        aiNote: 'AI nuance: Ask whether a problem should be solved with AI or technology at all before building.',
+        cites: ['oecd-shape-1', 'oecd-engage-7', 'dc-4-4', 'unesco-human'] }
+    ]
+  }
+];
+
+/* TAB 4: TOOLS & WORKFLOWS LAYER */
+const TOOLS_FAMILIES = [
+  {
+    key: 'input',
+    title: 'Input, Keyboarding & Accessibility Navigation',
+    tone: 'navy',
+    desc: 'Moving from touch and voice input to fluent keyboarding, shortcuts, and self-selected UDL accessibility settings.',
+    goals: 'Durable operational fluency · UDL Independence',
+    cells: [
+      { focus: 'Touch, voice & basic device care',
+        text: 'Tap, swipe, record voice notes, take a clear photo, and carry or put away shared devices safely.',
+        platform: 'Platform home: Classroom iPads, audio recorders, interactive boards.',
+        cites: ['harvard-eys-3-5', 'dc-5-prob'] },
+      { focus: 'Early keyboarding & UDL audio supports',
+        text: 'Locate letters and punctuation, use basic home-row habits, adjust volume/zoom, and use speech-to-text or read-aloud when helpful.',
+        platform: 'Platform home: Chromebooks / iPads, built-in accessibility tools.',
+        cites: ['mineduc-1-2', 'dc-5-prob', 'iste-1'] },
+      { focus: 'Touch-typing fluency & basic shortcuts',
+        text: 'Build comfortable touch-typing speed, use core shortcuts (copy, paste, undo, find), and customize accessibility settings independently.',
+        platform: 'Platform home: Chromebooks / laptops, typing practice routines.',
+        cites: ['iste-1', 'dc-5-prob'] },
+      { focus: 'Multi-window workflows & troubleshooting',
+        text: 'Work fluidly across tabs/windows, use keyboard shortcuts for speed, and resolve common connectivity, audio, or browser glitches independently.',
+        platform: 'Platform home: Laptop OS, browser profiles, classroom AV.',
+        cites: ['dc-5-prob', 'iste-1'] },
+      { focus: 'Custom accessible & cross-platform setups',
+        text: 'Configure personalized workflows across operating systems, automate repetitive navigation steps, and adapt quickly to unfamiliar interfaces.',
+        platform: 'Platform home: Personal laptops, specialized subject software.',
+        cites: ['dc-5-prob', 'iste-1', 'ac-overview'] }
+    ]
+  },
+  {
+    key: 'org',
+    title: 'File Management, Calendaring & Self-Management',
+    tone: 'navy',
+    desc: 'Naming, storing, retrieving, and sharing work cleanly, alongside digital calendaring and task planning.',
+    goals: 'Self-Direction · Executive Functioning',
+    cells: [
+      { focus: 'Finding teacher-placed activities',
+        text: 'Open teacher-selected apps or picture folders and return to the home screen with adult support.',
+        platform: 'Platform home: Guided iPad folders, Seesaw / classroom hub.',
+        cites: ['harvard-eys-3-5'] },
+      { focus: 'Naming, saving & retrieving files',
+        text: 'Create, name, save, and find personal work inside a class folder with teacher guidance.',
+        platform: 'Platform home: Google Drive class folders, Seesaw / Classroom.',
+        cites: ['mineduc-1-2', 'dc-1-3'] },
+      { focus: 'Folder hierarchies, sharing & simple calendars',
+        text: 'Organize subject folders with clear naming conventions, check sharing permissions before sending, and view assignment due dates on a calendar.',
+        platform: 'Platform home: Google Drive, Google Classroom, Google Calendar.',
+        cites: ['dc-1-3', 'mineduc-5-6', 'iste-3'] },
+      { focus: 'Calendaring, version history & team tracking',
+        text: 'Block study time on a digital calendar, manage email/notifications purposefully, use version history, and track group tasks in shared boards.',
+        platform: 'Platform home: Google Calendar, Gmail, Docs version history, Kanban/tables.',
+        cites: ['dc-1-3', 'dc-2-comm', 'iste-1'] },
+      { focus: 'Long-term archives, backups & project ops',
+        text: 'Maintain multi-year research archives, manage cross-team calendars and documentation, use cloud/local backups, and control notification hygiene.',
+        platform: 'Platform home: Google Workspace, Git/project hubs, reference managers.',
+        cites: ['dc-1-3', 'dc-2-comm', 'mineduc-7-2m'] }
+    ]
+  },
+  {
+    key: 'data',
+    title: 'Data Literacy & Spreadsheets',
+    tone: 'sage',
+    desc: 'Collecting, structuring, visualizing, and modeling data from classroom tallies to multivariate analysis.',
+    goals: 'Investigation · Computational Thinking',
+    cells: [
+      { focus: 'Sorting & visual tallies',
+        text: 'Sort physical objects or pictures by attributes and build simple class pictographs together.',
+        platform: 'Platform home: Physical manipulatives, interactive whiteboard charts.',
+        cites: ['iste-5'] },
+      { focus: 'Simple tables & class surveys',
+        text: 'Enter simple class observations into a shared table and read basic bar or picture graphs with guidance.',
+        platform: 'Platform home: Guided tables in Slides / Docs / simple Sheets.',
+        cites: ['dc-1-3', 'iste-5'] },
+      { focus: 'Spreadsheets, sorting & basic charts',
+        text: 'Enter and organize data in spreadsheets, sort/filter rows, use basic formulas (SUM, AVERAGE), and create labeled bar or line charts.',
+        platform: 'Platform home: Google Sheets, Forms-to-Sheets.',
+        cites: ['mineduc-3-4', 'mineduc-5-6', 'dc-1-3'] },
+      { focus: 'Formulas, data cleaning & visual integrity',
+        text: 'Clean messy datasets, write conditional formulas, choose honest chart scales, and combine datasets to test hypotheses in science or humanities.',
+        platform: 'Platform home: Google Sheets, Data Classroom / CODAP, plotting tools.',
+        cites: ['dc-1-3', 'iste-5', 'mineduc-7-2m'] },
+      { focus: 'Multivariate modeling & reproducible analysis',
+        text: 'Use pivot tables, statistical functions, or scripting notebooks to model real-world datasets and document assumptions transparently.',
+        platform: 'Platform home: Google Sheets, Colab / Python, lab sensor exports.',
+        cites: ['dc-1-3', 'dc-3-4', 'ac-overview'] }
+    ]
+  },
+  {
+    key: 'media',
+    title: 'Multimodal Production, Docs & Video Editing',
+    tone: 'navy',
+    desc: 'Moving fluently across documents, diagrams, slides, audio, and video editing to communicate clearly to real audiences.',
+    goals: 'Creative Communicator · UDL Expression',
+    cells: [
+      { focus: 'Voice notes, drawings & photos',
+        text: 'Capture a clear photo of physical work, draw digitally, and record a short spoken explanation.',
+        platform: 'Platform home: Camera, voice recorder, simple drawing apps.',
+        cites: ['iste-6', 'harvard-eys-3-5'] },
+      { focus: 'Formatting text, slides & simple audio',
+        text: 'Format short documents and simple slides with readable text and images, and record narrated explanations while crediting borrowed media.',
+        platform: 'Platform home: Google Docs, Slides, Book Creator / Canva.',
+        cites: ['mineduc-3-4', 'dc-3-1', 'iste-6'] },
+      { focus: 'Structured layouts, diagrams & basic video',
+        text: 'Design clear infographics, diagrams, and slides for an audience; trim clips, add captions, and layer narration in simple video editors.',
+        platform: 'Platform home: Slides, Canva, WeVideo / Clipchamp / iMovie.',
+        cites: ['dc-3-1', 'mineduc-5-6', 'iste-6'] },
+      { focus: 'Multi-track video, audio & web publishing',
+        text: 'Edit multi-track video and podcasts with transitions, accessible captions, and clean citations; publish multimodal stories for authentic audiences.',
+        platform: 'Platform home: Video/audio editors, Google Sites, Canva, Docs.',
+        cites: ['dc-3-1', 'mineduc-7-2m', 'iste-6'] },
+      { focus: 'Publication-grade media & interactive builds',
+        text: 'Produce polished reports, data stories, videos, or interactive web pages tailored to specific external audiences with full accessibility and attribution.',
+        platform: 'Platform home: Pro media suites, web/HTML builders, Docs/Slides.',
+        cites: ['dc-3-1', 'iste-6', 'ac-overview'] }
+    ]
+  },
+  {
+    key: 'security',
+    title: 'Security & Account Hygiene',
+    tone: 'warm',
+    desc: 'Practical habits that protect personal and community accounts, devices, and data across school and home.',
+    goals: 'Safety · Proactive Protection',
+    cells: [
+      { focus: 'Device rules & adult check-ins',
+        text: 'Use only teacher-approved apps and immediately tell an adult if a pop-up or unexpected screen appears.',
+        platform: 'Platform home: Managed classroom iPads.',
+        cites: ['harvard-eys-3-5', 'dc-4-2'] },
+      { focus: 'Passwords, sign-out & private details',
+        text: 'Keep school logins private, sign out of shared devices, and recognize personal details that stay offline.',
+        platform: 'Platform home: School Google accounts, Clever/managed logins.',
+        cites: ['dc-4-2', 'mineduc-1-2', 'iste-2'] },
+      { focus: 'Strong passphrases, permissions & phishing',
+        text: 'Create strong passphrases, check link-sharing settings before sharing a doc, and spot suspicious links or fake pop-ups.',
+        platform: 'Platform home: Google Drive sharing settings, Gmail, browser bar.',
+        cites: ['dc-4-2', 'mineduc-5-6', 'iste-2'] },
+      { focus: 'MFA, privacy audits & encryption basics',
+        text: 'Use multifactor authentication, audit app and social privacy settings, and recognize HTTPS, cookies, phishing tactics, and data tracking.',
+        platform: 'Platform home: Google Account security, password managers, browsers.',
+        cites: ['dc-4-2', 'iste-2'] },
+      { focus: 'Data minimization & institutional security',
+        text: 'Practice password-manager hygiene, evaluate terms of service and AI data-retention policies, and protect sensitive collaborator data.',
+        platform: 'Platform home: Password managers, 2FA, AI privacy/workspace settings.',
+        cites: ['dc-4-2', 'mineduc-3m-4m', 'oecd-engage-7'] }
+    ]
+  },
+  {
+    key: 'prompting',
+    title: 'AI Prompting & Context Engineering Skills',
+    tone: 'warm',
+    desc: 'Age-appropriate operational skills for giving clear context, steering AI for learning support, verifying outputs, and documenting use.',
+    goals: 'Agency · Purposeful AI Workflows',
+    cells: [
+      { focus: 'No independent student AI prompting',
+        text: 'Children do not prompt AI independently. Adults may use tools behind the scenes to plan open-ended physical play or translate for families.',
+        platform: 'Platform home: Teacher-facing only (protected human play).',
+        cites: ['harvard-eys-3-5', 'oecd-refusal'] },
+      { focus: 'Teacher-led demonstrations only',
+        text: 'Students observe teacher-modeled tool use when widening language access, noticing that humans always check whether the output makes sense.',
+        platform: 'Platform home: Whole-class teacher demonstration / UDL translation.',
+        cites: ['harvard-les-6-8', 'oecd-engage-2'] },
+      { focus: 'Structured questions & verification checks',
+        text: 'In teacher-designed safe spaces, practice giving clear context, comparing AI answers against trusted sources, and spotting hallucinations.',
+        platform: 'Platform home: Teacher-curated Gems / safe classroom AI sandboxes.',
+        cites: ['harvard-ues-9-11', 'oecd-engage-3', 'dc-1-2'] },
+      { focus: 'Iterative context, tutoring & critique',
+        text: 'After drafting unaided, supply clear audience, rubric, and context to elicit counterarguments, exam practice, or step-by-step explanations, and cite tool use.',
+        platform: 'Platform home: School Gemini / Guided Learning / custom study Gems.',
+        cites: ['oecd-create-3', 'harvard-ms-12-14', 'oecd-manage-1'] },
+      { focus: 'System prompts, workflows & verification',
+        text: 'Design reusable context prompts or small custom tools for research synthesis, coding debug loops, or exam prep while auditing every claim against primary sources.',
+        platform: 'Platform home: Gemini, NotebookLM, custom Gems, AI Studio / code tools.',
+        cites: ['oecd-create-2', 'oecd-create-3', 'harvard-hs-15-17'] }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDERING HELPERS
+   ============================================================ */
+function renderChips(ids) {
+  if (!ids || !ids.length) return '';
+  return ids.map(id => {
+    const c = CITATIONS[id];
+    if (!c) return '';
+    const cls = c.type === 'oecd' ? '' : ' ' + c.type;
+    const shortLabel = c.source
+      .replace('EC & OECD AILit Framework (June 2026)', 'OECD AILit')
+      .replace('EU DigComp 3.0 (Nov 2025)', 'DigComp 3.0')
+      .replace('EU DigComp 3.0 · ', 'DigComp ')
+      .replace('Competence ', '')
+      .replace('OECD AILit · ', 'OECD ')
+      .replace('Harvard HGSE Compass Collaborative (2026)', 'Harvard Compass')
+      .replace('Harvard Compass · ', 'Harvard ')
+      .replace('MINEDUC Currículum Nacional (Chile)', 'MINEDUC Chile')
+      .replace('MINEDUC Chile · ', 'MINEDUC ')
+      .replace('ISTE Standards for Students (2016)', 'ISTE 2016')
+      .replace('ISTE 2016 · ', 'ISTE ')
+      .replace('Australian Curriculum (ACARA)', 'Australian Curr.')
+      .replace('Nido Local Reference (Gonzalo)', 'Digital Citizenship')
+      .replace('Centro BAND (Chile)', 'Centro BAND');
+    return `<button type="button" class="cite-chip${cls}" data-cite="${id}">${shortLabel}</button>`;
+  }).join(' ');
+}
+
+function renderDevBand() {
+  const cols = DIVS.map(d => `
+    <div class="strip-col">
+      <div class="strip-col-div">${d.label} · ${d.level}</div>
+      <p class="strip-col-text">${d.dev}</p>
+      <div class="strip-col-cites">${renderChips([d.devCite, 'dc-levels'])}</div>
+    </div>
+  `).join('');
+  return `
+    <section class="strand-band subtle dev-band" data-band="dev">
+      <div class="strand-header">
+        <div class="strand-title-group">
+          <h2 class="strand-title">Learners at each stage</h2>
+          <p class="strand-desc">Developmental context from Harvard Compass paired with EU DigComp 3.0 autonomy levels.</p>
+        </div>
+      </div>
+      <div class="strip-5">${cols}</div>
+    </section>
+  `;
+}
+
+function renderStrandBand(s) {
+  const toneCls = s.tone === 'warm' ? ' warm' : (s.tone === 'sage' ? ' sage' : '');
+  const cols = s.cells.map((cell, i) => {
+    const d = DIVS[i];
+    const aiHtml = cell.aiNote ? `<div class="ai-note">${cell.aiNote}</div>` : '';
+    const platHtml = cell.platform ? `<div class="platform-note">${cell.platform}</div>` : '';
+    return `
+      <div class="strip-col">
+        <div class="strip-col-div">${d.label}</div>
+        <h3 class="strip-col-focus">${cell.focus}</h3>
+        <p class="strip-col-text">${cell.text}</p>
+        ${aiHtml}
+        ${platHtml}
+        <div class="strip-col-cites">${renderChips(cell.cites)}</div>
+      </div>
+    `;
+  }).join('');
+  return `
+    <section class="strand-band${toneCls}" data-band="${s.key}">
+      <div class="strand-header">
+        <div class="strand-title-group">
+          <h2 class="strand-title">${s.title}</h2>
+          <p class="strand-desc">${s.desc}</p>
+        </div>
+        <div class="strand-goals">${s.goals}</div>
+      </div>
+      <div class="strip-5">${cols}</div>
+    </section>
+  `;
+}
+
+function renderBoundariesBand() {
+  const cols = BOUNDARIES.map((b, i) => {
+    const d = DIVS[i];
+    return `
+      <div class="strip-col">
+        <div class="strip-col-div">${d.label}</div>
+        <div class="boundary-pair">
+          <p><strong>Where tools help:</strong> ${b.helps}</p>
+        </div>
+        <div class="boundary-pair protect">
+          <p><strong>What stays human:</strong> ${b.protects}</p>
+        </div>
+        <div class="strip-col-cites" style="margin-top:10px;">${renderChips([d.devCite])}</div>
+      </div>
+    `;
+  }).join('');
+  return `
+    <section class="strand-band subtle" data-band="boundaries">
+      <div class="strand-header">
+        <div class="strand-title-group">
+          <h2 class="strand-title">Where tools help vs. what students practice themselves</h2>
+          <p class="strand-desc">Developmental boundaries anchored in Harvard Compass and Nido's commitment to productive struggle.</p>
+        </div>
+      </div>
+      <div class="strip-5">${cols}</div>
+    </section>
+  `;
+}
+
+function renderExamplesBand() {
+  const cols = BOUNDARIES.map((b, i) => {
+    const d = DIVS[i];
+    return `
+      <div class="strip-col">
+        <div class="strip-col-div">${d.label}</div>
+        <p class="strip-col-text">${b.example}</p>
+      </div>
+    `;
+  }).join('');
+  return `
+    <section class="strand-band subtle" data-band="examples">
+      <div class="strand-header">
+        <div class="strand-title-group">
+          <h2 class="strand-title">Classroom examples</h2>
+          <p class="strand-desc">Concrete glimpses of Nido students putting these strands together across divisions.</p>
+        </div>
+      </div>
+      <div class="strip-5">${cols}</div>
+    </section>
+  `;
+}
+
+/* Populate Continuum Containers */
+document.getElementById('opt1-body').innerHTML =
+  renderDevBand() +
+  OPT1_STRANDS.map(renderStrandBand).join('') +
+  renderBoundariesBand() +
+  renderExamplesBand();
+
+document.getElementById('opt2-body').innerHTML =
+  renderDevBand() +
+  OPT2_STRANDS.map(renderStrandBand).join('') +
+  renderBoundariesBand() +
+  renderExamplesBand();
+
+document.getElementById('tools-body').innerHTML =
+  TOOLS_FAMILIES.map(renderStrandBand).join('');
+
+/* ============================================================
+   TAB SWITCHING
+   ============================================================ */
+const TABS = [
+  { btn: 'tab-framing', panel: 'panel-framing' },
+  { btn: 'tab-opt1',    panel: 'panel-opt1' },
+  { btn: 'tab-opt2',    panel: 'panel-opt2' },
+  { btn: 'tab-tools',   panel: 'panel-tools' }
+];
+
+function activateTab(tabId) {
+  closePopover();
+  TABS.forEach(t => {
+    const btn = document.getElementById(t.btn);
+    const panel = document.getElementById(t.panel);
+    const isSelected = t.btn === tabId;
+    btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+    panel.hidden = !isSelected;
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+TABS.forEach(t => {
+  document.getElementById(t.btn).addEventListener('click', () => activateTab(t.btn));
+});
+
+/* Cross-tab jump buttons */
+const jumpMap = [
+  ['jump-opt1', 'tab-opt1'],
+  ['jump-opt2', 'tab-opt2'],
+  ['jump-tools', 'tab-tools'],
+  ['opt1-to-opt2', 'tab-opt2'],
+  ['opt1-to-tools', 'tab-tools'],
+  ['opt2-to-opt1', 'tab-opt1'],
+  ['opt2-to-tools', 'tab-tools'],
+  ['tools-to-opt1', 'tab-opt1'],
+  ['tools-to-opt2', 'tab-opt2']
+];
+jumpMap.forEach(([id, target]) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', () => activateTab(target));
+});
+
+/* ============================================================
+   LOOK-FORS FILTER (TAB 1)
+   ============================================================ */
+const lfButtons = document.querySelectorAll('.lookfor-pill');
+const lfGrid = document.getElementById('lookfor-grid');
+const lfStudents = document.getElementById('lf-students');
+const lfTeachers = document.getElementById('lf-teachers');
+
+lfButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mode = btn.getAttribute('data-lf');
+    lfButtons.forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    if (mode === 'both') {
+      lfStudents.hidden = false;
+      lfTeachers.hidden = false;
+      lfGrid.classList.remove('single-col');
+    } else if (mode === 'students') {
+      lfStudents.hidden = false;
+      lfTeachers.hidden = true;
+      lfGrid.classList.add('single-col');
+    } else {
+      lfStudents.hidden = true;
+      lfTeachers.hidden = false;
+      lfGrid.classList.add('single-col');
+    }
+  });
+});
+
+/* ============================================================
+   CONTINUUM BAND FILTERS (TABS 2, 3, 4)
+   ============================================================ */
+function wireBandFilter(pillSelector, containerId) {
+  const pills = document.querySelectorAll(pillSelector);
+  const container = document.getElementById(containerId);
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      closePopover();
+      const target = pill.getAttribute('data-row');
+      pills.forEach(p => p.setAttribute('aria-pressed', p === pill ? 'true' : 'false'));
+      const bands = container.querySelectorAll('.strand-band');
+      bands.forEach(band => {
+        const key = band.getAttribute('data-band');
+        if (target === 'all') {
+          band.hidden = false;
+        } else {
+          band.hidden = (key !== target);
+        }
+      });
+    });
+  });
+}
+
+wireBandFilter('.opt1-pill', 'opt1-body');
+wireBandFilter('.opt2-pill', 'opt2-body');
+wireBandFilter('.tools-pill', 'tools-body');
+
+/* ============================================================
+   CITATION POPOVER
+   ============================================================ */
+const popover = document.getElementById('cite-popover');
+const popSource = document.getElementById('pop-source');
+const popTitle = document.getElementById('pop-title');
+const popPath = document.getElementById('pop-path');
+const popQuote = document.getElementById('pop-quote');
+const popNote = document.getElementById('pop-note');
+const popLink = document.getElementById('pop-link');
+const popClose = document.getElementById('pop-close');
+
+let activeChip = null;
+let hoverTimer = null;
+let pinned = false;
+
+function openPopover(chip, pin) {
+  const id = chip.getAttribute('data-cite');
+  const data = CITATIONS[id];
+  if (!data) return;
+
+  if (activeChip && activeChip !== chip) {
+    activeChip.setAttribute('aria-expanded', 'false');
+  }
+  activeChip = chip;
+  pinned = Boolean(pin);
+  chip.setAttribute('aria-expanded', 'true');
+
+  popover.className = 'cite-popover ' + (data.type || 'oecd') + ' visible';
+  popover.setAttribute('aria-hidden', 'false');
+  popSource.textContent = data.source;
+  popTitle.textContent = data.title;
+  if (data.path) {
+    popPath.textContent = data.path;
+    popPath.hidden = false;
+  } else {
+    popPath.hidden = true;
+  }
+  popQuote.textContent = '"' + data.quote + '"';
+  popNote.textContent = data.note;
+  if (data.url) {
+    popLink.href = data.url;
+    popLink.hidden = false;
+  } else {
+    popLink.hidden = true;
+  }
+
+  /* Position cleanly inside viewport */
+  const rect = chip.getBoundingClientRect();
+  const popW = Math.min(420, window.innerWidth - 24);
+  const popH = popover.offsetHeight || 220;
+  let left = rect.left;
+  if (left + popW > window.innerWidth - 12) {
+    left = window.innerWidth - popW - 12;
+  }
+  if (left < 12) left = 12;
+
+  let top = rect.bottom + 8;
+  if (top + popH > window.innerHeight - 12) {
+    top = rect.top - popH - 8;
+  }
+  if (top < 12) top = 12;
+
+  popover.style.left = left + 'px';
+  popover.style.top = top + 'px';
+}
+
+function closePopover() {
+  if (activeChip) {
+    activeChip.setAttribute('aria-expanded', 'false');
+    activeChip = null;
+  }
+  pinned = false;
+  popover.classList.remove('visible');
+  popover.setAttribute('aria-hidden', 'true');
+}
+
+document.addEventListener('click', e => {
+  const chip = e.target.closest('.cite-chip[data-cite]');
+  if (chip) {
+    e.preventDefault();
+    if (activeChip === chip && pinned) {
+      closePopover();
+    } else {
+      openPopover(chip, true);
+    }
+    return;
+  }
+  if (!e.target.closest('#cite-popover')) {
+    closePopover();
+  }
+});
+
+document.addEventListener('mouseover', e => {
+  const chip = e.target.closest('.cite-chip[data-cite]');
+  if (chip && !pinned) {
+    clearTimeout(hoverTimer);
+    openPopover(chip, false);
+  }
+});
+
+document.addEventListener('mouseout', e => {
+  const chip = e.target.closest('.cite-chip[data-cite]');
+  if (chip && !pinned) {
+    hoverTimer = setTimeout(() => {
+      if (!popover.matches(':hover') && !pinned) {
+        closePopover();
+      }
+    }, 180);
+  }
+});
+
+popover.addEventListener('mouseenter', () => clearTimeout(hoverTimer));
+popover.addEventListener('mouseleave', () => {
+  if (!pinned) {
+    hoverTimer = setTimeout(closePopover, 160);
+  }
+});
+
+popClose.addEventListener('click', closePopover);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePopover();
+});
+window.addEventListener('scroll', () => {
+  if (activeChip && !pinned) closePopover();
+}, { passive: true });
+</script>
+</body>
+</html>
